@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clear Air Window</title>
+<link rel="stylesheet" href="sample-styles.css">
+</head>
+<body>
+<a class="skip" href="#results">Skip to results</a>
+<header class="top">
+  <h1>Clear Air Window</h1>
+  <p>Compare practice grounds and pick a time when the air data looks best, and can be trusted.</p>
+</header>
+
+<div class="notice" role="note">
+  <strong>Sample data only.</strong> Every reading here is made up for this prototype. It is not live and not a measurement of real air. Do not use it for real decisions.
+</div>
+
+<main>
+  <section class="controls" aria-label="Choose campus and time">
+    <div><label for="campus">Campus</label><select id="campus"></select></div>
+    <div><label for="slot">Practice time</label><select id="slot"></select></div>
+  </section>
+
+  <section id="results" aria-live="polite" aria-label="Recommendation and ground comparison" tabindex="-1">
+    <div id="reco" class="reco"></div>
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <section class="how">
+    <h2>How scores work</h2>
+    <p>Each ground gets an estimated AQI for your chosen time, plus a reliability score. Older readings and faraway stations lower reliability. The ranking adds a caution amount to the AQI, so a slightly higher reading from a fresh, nearby station can beat a lower reading we trust less. Lower ranking score is better.</p>
+    <ul>
+      <li><b>Fresh</b>: 60 minutes old or less. <b>Aging</b>: over 60 minutes up to 180 minutes. <b>Stale</b>: over 180 minutes.</li>
+      <li>Station distance: up to 2 km has no penalty, up to 5 km a small one, beyond 5 km a large one.</li>
+      <li>Time-of-day adjustments are assumed sample values, not forecasts.</li>
+      <li>AQI bands follow the common Indian 0 to 500 scale (assumption). This app gives no health advice.</li>
+    </ul>
+  </section>
+</main>
+<footer>Clear Air Window: hackathon prototype using sample data.</footer>
+<script src="data.js"></script>
+<script src="logic.js"></script>
+<script src="sample-app.js"></script>
+</body>
+</html>
+
+

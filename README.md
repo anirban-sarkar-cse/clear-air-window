@@ -1,33 +1,34 @@
 # Clear Air Window
 
-A small, framework-free dashboard prototype for comparing campus practice grounds using illustrative AQI readings, station distance, and data age.
+A student project for showing air-quality observations near the Siliguri Institute of Technology.
 
-## Run the dashboard
+## Live page
 
-Open `index.html` in a browser. All readings are sample data; the page makes no live measurements or health recommendations.
+`index.html` calls the public, read-only Lambda Function URL configured for the Siliguri CPCB/data.gov.in feed. The data.gov.in API key must stay in the Lambda environment variable `DATAGOV_API_KEY`; never put it in browser code or commit it to this repository.
 
-## Build for hosting
+The response provides individual pollutant values and a source timestamp. The current UI shows the values as returned, without adding units or calculating an overall AQI. The Ward-32 Bapupara station is approximately 10 km from the SIT campus, so its readings are a city-area reference rather than on-campus measurements. The page does not make health recommendations or forecasts.
 
-Run `npm install`, then `npm run build`. The build copies the five website files into `dist/`, which is the folder Amplify should publish.
+## Sample dashboard
 
-## Run the logic checks
+Open `sample.html` for the original sample-data prototype and scoring demonstration. Its time multipliers and reliability penalties are illustrative assumptions only.
 
-Install Node.js if needed, open PowerShell in this folder, and run:
+## Build for Amplify
+
+Run:
+
+```powershell
+npm install
+npm run build
+```
+
+The build copies the live page and the sample page into `dist/`. Amplify should use `npm install`, `npm run build`, and `dist` as its install command, build command, and output directory.
+
+## Logic checks
+
+Run:
 
 ```powershell
 node --test logic.test.cjs
 ```
 
-## Files
-
-- `index.html` — page structure and sample data disclaimer
-- `styles.css` — responsive layout and accessible focus styles
-- `data.js` — mock campuses, grounds, stations, and readings
-- `logic.js` — freshness, reliability, AQI band, and ranking calculations
-- `app.js` — connects controls to the page and renders comparisons
-- `logic.test.cjs` — checks key ranking behaviors with Node's built-in test runner
-- `build.cjs` — copies only the website files into `dist/` for hosting
-
-## Current assumptions
-
-The readings, time multipliers, freshness and distance penalties, and reliability-weighted ranking score are demonstration assumptions. They are not validated forecasts or medical advice. Keep the sample-data label until a real source is connected and its usage terms are checked.
+The checks cover the sample dashboard ranking logic.
