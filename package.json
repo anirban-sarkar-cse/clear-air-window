@@ -1,0 +1,9 @@
+{
+  "name": "clear-air-window",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static Clear Air Window demo site",
+  "scripts": {
+    "build": "node build.cjs"
+  }
+}

@@ -6,6 +6,10 @@ A small, framework-free dashboard prototype for comparing campus practice ground
 
 Open `index.html` in a browser. All readings are sample data; the page makes no live measurements or health recommendations.
 
+## Build for hosting
+
+Run `npm install`, then `npm run build`. The build copies the five website files into `dist/`, which is the folder Amplify should publish.
+
 ## Run the logic checks
 
 Install Node.js if needed, open PowerShell in this folder, and run:
@@ -22,6 +26,7 @@ node --test logic.test.cjs
 - `logic.js` — freshness, reliability, AQI band, and ranking calculations
 - `app.js` — connects controls to the page and renders comparisons
 - `logic.test.cjs` — checks key ranking behaviors with Node's built-in test runner
+- `build.cjs` — copies only the website files into `dist/` for hosting
 
 ## Current assumptions
 
