@@ -30,4 +30,16 @@ function evaluate(g, slot) {
 function rankGrounds(grounds, slot) {
   return grounds.map(g => evaluate(g, slot)).sort((a, b) => a.score - b.score);
 }
-if (typeof module !== "undefined") module.exports = { freshness, distancePenalty, aqiBand, ageText, evaluate, rankGrounds };
+function explain(ranked) {
+  const best = ranked[0];
+  const lowestRaw = [...ranked].sort((a, b) => a.estAqi - b.estAqi)[0];
+  const parts = [`${best.name} has the best ranking score (${best.score}): an estimated AQI of ${best.estAqi} plus a caution of ${best.caution} for data reliability. Its reading is ${best.f.label.toLowerCase()} (${ageText(best.minutesAgo)}) from a station ${best.distanceKm} km away.`];
+  if (lowestRaw.id !== best.id) {
+    parts.push(`${lowestRaw.name} shows a lower raw AQI (${lowestRaw.estAqi}), but its reading is ${lowestRaw.f.label.toLowerCase()} and the station is ${lowestRaw.distanceKm} km away, so it is trusted less (reliability ${lowestRaw.reliability}/100).`);
+  }
+  const next = ranked[1];
+  if (next && next.score - best.score <= 5) parts.push(`${next.name} is very close (score ${next.score}), so either is a reasonable pick.`);
+  if (best.confidence === "Low") parts.push("Confidence is low for every option. Treat this as a rough guide and check a trusted local source.");
+  return parts;
+}
+if (typeof module !== "undefined") module.exports = { freshness, distancePenalty, aqiBand, ageText, evaluate, rankGrounds, explain };
