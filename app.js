@@ -1,4 +1,4 @@
-const READINGS_URL = "https://gsp67umncegkfqzxls3kb36o6a0dpgzu.lambda-url.ap-south-1.on.aws/";
+const READINGS_URL = "https://k7vpundukjaqotvs65t7zaudfi0ahici.lambda-url.ap-south-1.on.aws/";
 const ORDER = ["PM2.5", "PM10", "NO2", "OZONE", "SO2", "NH3", "CO"];
 const $ = (id) => document.getElementById(id);
 
