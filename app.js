@@ -3,13 +3,11 @@ const READINGS_URL =
 
 const ORDER = ["PM2.5", "PM10", "NO2", "OZONE", "SO2", "NH3", "CO"];
 
-// Approximate coordinates for the Ward-32 Bapupara monitoring station.
 const STATION = {
   latitude: 26.6879226,
   longitude: 88.4152495
 };
 
-// Ground coordinates came from the Google Maps links.
 const GROUNDS = [
   {
     name: "Ila Pal Choudhury Playground",
@@ -50,6 +48,8 @@ const GROUNDS = [
 ];
 
 const $ = (id) => document.getElementById(id);
+let distanceOrigin = STATION;
+let distanceLabel = "monitoring station";
 
 function valueText(value) {
   return Number.isFinite(value) ? String(value) : "—";
@@ -58,25 +58,24 @@ function valueText(value) {
 function distanceKm(from, to) {
   const toRadians = (degrees) => degrees * Math.PI / 180;
   const earthRadiusKm = 6371;
-
   const lat1 = toRadians(from.latitude);
   const lat2 = toRadians(to.latitude);
-  const latitudeDifference = toRadians(to.latitude - from.latitude);
-  const longitudeDifference = toRadians(to.longitude - from.longitude);
+  const latDifference = toRadians(to.latitude - from.latitude);
+  const lonDifference = toRadians(to.longitude - from.longitude);
 
   const a =
-    Math.sin(latitudeDifference / 2) ** 2 +
+    Math.sin(latDifference / 2) ** 2 +
     Math.cos(lat1) * Math.cos(lat2) *
-    Math.sin(longitudeDifference / 2) ** 2;
+    Math.sin(lonDifference / 2) ** 2;
 
   return earthRadiusKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 function renderGrounds() {
   const container = $("grounds");
+  if (!container) return;
 
   const cards = GROUNDS.map((ground) => {
-    const distance = distanceKm(STATION, ground).toFixed(1);
     const card = document.createElement("article");
     card.className = "ground-card";
 
@@ -85,11 +84,13 @@ function renderGrounds() {
 
     const distanceText = document.createElement("p");
     distanceText.className = "ground-distance";
-    distanceText.textContent = `${distance} km from monitoring station`;
+    distanceText.textContent =
+      `${distanceKm(distanceOrigin, ground).toFixed(1)} km from ${distanceLabel}`;
 
     const coverage = document.createElement("p");
     coverage.className = "ground-coverage";
-    coverage.textContent = "Uses the same station reading shown below; no sensor at this ground.";
+    coverage.textContent =
+      "Air reading comes from the Ward-32 station; there is no sensor at this ground.";
 
     const mapLink = document.createElement("a");
     mapLink.href = ground.mapUrl;
@@ -102,6 +103,53 @@ function renderGrounds() {
   });
 
   container.replaceChildren(...cards);
+}
+
+function useMyLocation() {
+  const status = $("locationStatus");
+  const button = $("locate");
+
+  if (!navigator.geolocation) {
+    status.textContent = "This browser does not provide location access.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Requesting your location permission…";
+
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      distanceOrigin = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude
+      };
+      distanceLabel = "your location";
+      $("groundsNote").textContent =
+        "Distances are estimates from your device location. The air reading still comes from the Ward-32 Bapupara station, Siliguri.";
+      renderGrounds();
+
+      const accuracy = Math.round(position.coords.accuracy);
+      status.textContent =
+        `Distances are straight-line estimates from your location (GPS accuracy about ${accuracy} m). Your location stays in this browser.`;
+      button.disabled = false;
+    },
+    (error) => {
+      const messages = {
+        1: "Location permission was denied. Allow location access in your browser and try again.",
+        2: "Your location could not be determined. Check your device’s location setting and try again.",
+        3: "Location lookup timed out. Try again."
+      };
+
+      status.textContent =
+        messages[error.code] || "Could not get your location. Try again.";
+      button.disabled = false;
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 60000
+    }
+  );
 }
 
 function makePollutantCard(record) {
@@ -131,7 +179,6 @@ function makePollutantCard(record) {
 function formatTimestamp(value) {
   if (!value) return "Time not supplied";
 
-  // Source time is in the form DD-MM-YYYY HH:mm:ss and is reported in IST.
   const match = value.match(
     /^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2}):(\d{2})$/
   );
@@ -197,8 +244,8 @@ async function loadReadings() {
     const records = [...data.records].sort((a, b) => {
       const indexA = ORDER.indexOf(a.pollutant);
       const indexB = ORDER.indexOf(b.pollutant);
-      return (indexA === -1 ? ORDER.length : indexA) -
-             (indexB === -1 ? ORDER.length : indexB);
+      return (indexA < 0 ? ORDER.length : indexA) -
+             (indexB < 0 ? ORDER.length : indexB);
     });
 
     $("readings").replaceChildren(...records.map(makePollutantCard));
@@ -213,5 +260,10 @@ async function loadReadings() {
 }
 
 renderGrounds();
+
+if ($("locate")) {
+  $("locate").addEventListener("click", useMyLocation);
+}
+
 $("refresh").addEventListener("click", loadReadings);
 loadReadings();
