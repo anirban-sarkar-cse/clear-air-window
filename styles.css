@@ -151,6 +151,35 @@ h1 {
   font-weight: 700;
 }
 
+.time-entry .freshness-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #c3d8d3;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 99px;
+  border: 1px solid;
+}
+
+.tag.fresh { color: #bdf0d2; background: #1d5a3d; border-color: #6cc79a; }
+.tag.aging { color: #ffe7a6; background: #5c4710; border-color: #d9b24a; }
+.tag.stale { color: #ffd0d5; background: #6e1f2b; border-color: #e58a95; }
+
+[hidden] {
+  display: none !important;
+}
+
 .grounds {
   margin: 30px 0;
 }
@@ -341,6 +370,10 @@ footer {
   .station-times {
     text-align: left;
     margin-top: 16px;
+  }
+
+  .time-entry .freshness-row {
+    justify-content: flex-start;
   }
 
   .grounds-heading {

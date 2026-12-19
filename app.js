@@ -176,29 +176,57 @@ function makePollutantCard(record) {
   return card;
 }
 
-function formatTimestamp(value) {
-  if (!value) return "Time not supplied";
+let reportTime = null;
 
+// Station times look like "19-12-2026 14:00:00" and are India Standard Time.
+function parseStationTime(value) {
+  if (!value) return null;
   const match = value.match(
     /^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2}):(\d{2})$/
   );
+  if (!match) return null;
 
-  if (!match) return `${value} (IST)`;
-
-  const [, day, month, year, hour, minute] = match;
+  const [, day, month, year, hour, minute, second] = match;
   const date = new Date(
-    Number(year),
-    Number(month) - 1,
-    Number(day),
-    Number(hour),
-    Number(minute)
+    `${year}-${month}-${day}T${hour}:${minute}:${second}+05:30`
   );
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function formatTimestamp(value) {
+  if (!value) return "Time not supplied";
+
+  const date = parseStationTime(value);
+  if (!date) return `${value} (IST)`;
 
   return new Intl.DateTimeFormat("en-IN", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "Asia/Kolkata"
   }).format(date) + " IST";
+}
+
+function renderFreshness() {
+  const badge = $("freshness");
+  const age = $("reportAge");
+  if (!badge || !age) return;
+
+  if (!reportTime) {
+    badge.hidden = true;
+    age.textContent = "Report age unknown";
+    return;
+  }
+
+  const minutes = Math.max(
+    0,
+    Math.round((Date.now() - reportTime.getTime()) / 60000)
+  );
+  const f = freshness(minutes);
+  badge.hidden = false;
+  badge.className = `tag ${f.css}`;
+  badge.textContent = f.label;
+  age.textContent = minutes === 0 ? "Reported just now" : `Reported ${ageText(minutes)}`;
+  if (f.label === "Stale") age.textContent += " · old reading, treat with caution";
 }
 
 function formatCheckedAt(value) {
@@ -237,6 +265,8 @@ async function loadReadings() {
     $("updatedAt").textContent = formatTimestamp(
       data.updatedAt || data.records[0].updatedAt
     );
+    reportTime = parseStationTime(data.updatedAt || data.records[0].updatedAt);
+    renderFreshness();
     $("savedAt").textContent = formatCheckedAt(data.savedAt);
     $("sourceLine").textContent =
       `${data.source || "CPCB via data.gov.in"} · ${data.city || "Siliguri"}, West Bengal`;
@@ -267,3 +297,4 @@ if ($("locate")) {
 
 $("refresh").addEventListener("click", loadReadings);
 loadReadings();
+setInterval(renderFreshness, 60000);

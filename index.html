@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Clear Air Window | Siliguri live station readings</title>
-  <link rel="stylesheet" href="styles.css?v=live-4">
+  <link rel="stylesheet" href="styles.css?v=live-5">
 </head>
 <body>
   <a class="skip" href="#readings">Skip to readings</a>
@@ -34,6 +34,7 @@
         <div class="time-entry">
           <dt class="eyebrow">STATION REPORT TIME</dt>
           <dd id="updatedAt">Loading…</dd>
+          <dd class="freshness-row"><span id="freshness" class="tag" hidden></span><span id="reportAge"></span></dd>
         </div>
         <div class="time-entry">
           <dt class="eyebrow">LAST CHECKED BY APP</dt>
@@ -76,6 +77,12 @@
         overall Indian AQI. We are not converting them or estimating conditions
         at the campus.
       </p>
+      <p>
+        The Fresh / Aging / Stale label is based on how long ago the station
+        reported: Fresh is 60 minutes or less, Aging is over 60 up to 180
+        minutes, and Stale is over 180 minutes. It describes the age of the
+        report, not how clean the air is.
+      </p>
       <p class="source">
         Source:
         <a href="https://www.data.gov.in/resource/real-time-air-quality-index-various-locations"
@@ -91,6 +98,7 @@
 
   <footer>Clear Air Window · Live station readings are not a campus sensor or health advice.</footer>
 
-  <script src="app.js?v=live-4"></script>
+  <script src="logic.js"></script>
+  <script src="app.js?v=live-5"></script>
 </body>
 </html>
