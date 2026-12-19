@@ -165,7 +165,9 @@ function makePollutantCard(record) {
 
   const caption = document.createElement("p");
   caption.className = "caption";
-  caption.textContent = "Reported average · unit not supplied in response";
+  caption.textContent = record.unit
+  ? `Hourly average · ${record.unit}`
+  : "Reported average · unit not supplied in response";
 
   const range = document.createElement("dl");
   range.innerHTML =
@@ -359,7 +361,8 @@ function makeHistoryCard(slot, readings, selectedSlot) {
       readings.length
     );
 
-    average.textContent = `PM2.5 reported average: ${mean}`;
+    const unit = readings[0].unit;
+    average.textContent = `Average PM2.5: ${mean}${unit ? ` ${unit}` : ""}`;
     count.textContent =
       `${readings.length} distinct station report${readings.length === 1 ? "" : "s"}; unit not supplied`;
   }
@@ -406,7 +409,12 @@ async function loadHistory() {
       const value = Number(pm25?.average);
       if (!Number.isFinite(value)) continue;
 
-      uniqueReports.set(timestamp, { slot, value });
+      uniqueReports.set(timestamp, {
+        slot,
+        value,
+        unit: pm25.unit || "",
+        reportDate
+      });
     }
 
     const grouped = {
