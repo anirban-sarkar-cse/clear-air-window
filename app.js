@@ -48,8 +48,7 @@ const GROUNDS = [
 ];
 
 const $ = (id) => document.getElementById(id);
-let distanceOrigin = STATION;
-let distanceLabel = "monitoring station";
+let captainLocation = null;
 
 function valueText(value) {
   return Number.isFinite(value) ? String(value) : "—";
@@ -73,7 +72,6 @@ function distanceKm(from, to) {
 
 function renderGrounds() {
   const container = $("grounds");
-  if (!container) return;
 
   const cards = GROUNDS.map((ground) => {
     const card = document.createElement("article");
@@ -82,15 +80,21 @@ function renderGrounds() {
     const heading = document.createElement("h3");
     heading.textContent = ground.name;
 
-    const distanceText = document.createElement("p");
-    distanceText.className = "ground-distance";
-    distanceText.textContent =
-      `${distanceKm(distanceOrigin, ground).toFixed(1)} km from ${distanceLabel}`;
+    const captainDistance = document.createElement("p");
+    captainDistance.className = "ground-distance";
+    captainDistance.textContent = captainLocation
+      ? `${distanceKm(captainLocation, ground).toFixed(1)} km from your location`
+      : "Allow location to see your distance";
+
+    const stationDistance = document.createElement("p");
+    stationDistance.className = "ground-distance";
+    stationDistance.textContent =
+      `${distanceKm(STATION, ground).toFixed(1)} km from Ward-32 station`;
 
     const coverage = document.createElement("p");
     coverage.className = "ground-coverage";
     coverage.textContent =
-      "Air reading comes from the Ward-32 station; there is no sensor at this ground.";
+      "Uses the station reading shown above; no sensor at this ground.";
 
     const mapLink = document.createElement("a");
     mapLink.href = ground.mapUrl;
@@ -98,7 +102,13 @@ function renderGrounds() {
     mapLink.rel = "noopener noreferrer";
     mapLink.textContent = "Open in Google Maps";
 
-    card.append(heading, distanceText, coverage, mapLink);
+    card.append(
+      heading,
+      captainDistance,
+      stationDistance,
+      coverage,
+      mapLink
+    );
     return card;
   });
 
@@ -119,11 +129,10 @@ function useMyLocation() {
 
   navigator.geolocation.getCurrentPosition(
     (position) => {
-      distanceOrigin = {
-        latitude: position.coords.latitude,
-        longitude: position.coords.longitude
+      captainLocation = {
+      latitude: position.coords.latitude,
+      longitude: position.coords.longitude
       };
-      distanceLabel = "your location";
       $("groundsNote").textContent =
         "Distances are estimates from your device location. The air reading still comes from the Ward-32 Bapupara station, Siliguri.";
       renderGrounds();
