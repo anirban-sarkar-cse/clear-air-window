@@ -134,7 +134,7 @@ function useMyLocation() {
       longitude: position.coords.longitude
       };
       $("groundsNote").textContent =
-        "Distances are estimates from your device location. The air reading still comes from the Ward-32 Bapupara station, Siliguri.";
+      "Each card shows straight-line distance from your location and from the Ward-32 station. The station reading is shared across grounds; it is not measured at each ground.";
       renderGrounds();
 
       const accuracy = Math.round(position.coords.accuracy);
