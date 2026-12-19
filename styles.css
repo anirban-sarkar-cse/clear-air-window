@@ -482,3 +482,79 @@ footer {
   font-size: 12px;
   line-height: 1.5;
 }
+
+/* Ground card layout */
+.ground-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 270px;
+}
+
+.ground-card h3 {
+  margin-bottom: 16px;
+}
+
+/* Shared distance panel styling */
+.ground-card .ground-distance {
+  margin: 0 0 10px;
+  padding: 11px 13px;
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 650;
+}
+
+/* Captain-to-ground distance */
+.ground-card .ground-distance:nth-of-type(1) {
+  color: #35566a;
+  background: #f0f6f9;
+  border: 1px solid #d8e6ec;
+}
+
+/* Ground-to-station distance */
+.ground-card .ground-distance:nth-of-type(2) {
+  color: #155b43;
+  background: #eaf5ee;
+  border: 1px solid #cfe5d6;
+  border-left: 4px solid var(--green);
+  font-size: 15px;
+  font-weight: 750;
+}
+
+/* Small labels clarify what each distance means */
+.ground-card .ground-distance:nth-of-type(1)::before {
+  content: "YOUR DISTANCE";
+  display: block;
+  margin-bottom: 3px;
+  color: #627d8b;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.ground-card .ground-distance:nth-of-type(2)::before {
+  content: "AIR STATION COVERAGE";
+  display: block;
+  margin-bottom: 3px;
+  color: #4a8068;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.ground-card .ground-coverage {
+  margin-top: 2px;
+  line-height: 1.5;
+}
+
+.ground-card a {
+  margin-top: auto;
+  align-self: flex-start;
+  padding-top: 12px;
+}
+
+@media (max-width: 560px) {
+  .ground-card {
+    min-height: 0;
+  }
+}
