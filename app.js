@@ -297,4 +297,14 @@ if ($("locate")) {
 
 $("refresh").addEventListener("click", loadReadings);
 loadReadings();
+const practiceTime = document.getElementById("practiceTime");
+const practiceTimeNote = document.getElementById("practiceTimeNote");
+
+function updatePracticeTime() {
+  practiceTimeNote.textContent =
+    `Planned time: ${practiceTime.value}. The station reading shown is the latest available report, not an air-quality forecast for this time.`;
+}
+
+practiceTime.addEventListener("change", updatePracticeTime);
+updatePracticeTime();
 setInterval(renderFreshness, 60000);
