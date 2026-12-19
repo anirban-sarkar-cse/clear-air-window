@@ -13,6 +13,12 @@ const STATION = {
 
 const GROUNDS = [
   {
+    name: "SIT Ground",
+    latitude: 26.7677011,
+    longitude: 88.3766611,
+    mapUrl: "https://maps.app.goo.gl/mdnaajrbxX4rUzzcA"
+  },
+  {
     name: "Ila Pal Choudhury Playground",
     latitude: 26.7842775,
     longitude: 88.3687496,
@@ -25,7 +31,7 @@ const GROUNDS = [
     mapUrl: "https://maps.app.goo.gl/eHDKgGRkKYMir4m47"
   },
   {
-    name: "NBU Cricket Ground, managed by C.A.B.",
+    name: "NBU Cricket Ground",
     latitude: 26.7126829,
     longitude: 88.3508099,
     mapUrl: "https://maps.app.goo.gl/DCm6mXDDykWfpQqt8"
@@ -41,13 +47,8 @@ const GROUNDS = [
     latitude: 26.7416198,
     longitude: 88.4029682,
     mapUrl: "https://maps.app.goo.gl/xMwDjo1P7aiCy54WA"
-  },
-  {
-    name: "SIT Ground",
-    latitude: 26.7677011,
-    longitude: 88.3766611,
-    mapUrl: "https://maps.app.goo.gl/mdnaajrbxX4rUzzcA"
   }
+  
 ];
 
 const $ = (id) => document.getElementById(id);
