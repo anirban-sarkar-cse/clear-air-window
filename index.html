@@ -1,47 +1,92 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clear Air Window | Siliguri live station readings</title>
-<link rel="stylesheet" href="styles.css?v=live-3">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clear Air Window | Siliguri live station readings</title>
+  <link rel="stylesheet" href="styles.css?v=live-4">
 </head>
 <body>
-<a class="skip" href="#readings">Skip to readings</a>
-<header class="top">
-  <div class="brand">CLEAR AIR WINDOW <span class="live-mark"><i></i> LIVE STATION FEED</span></div>
-  <h1>Siliguri air readings</h1>
-  <p class="intro">Latest available pollutant readings from the Ward-32 Bapupara monitoring station.</p>
-</header>
-<main>
-  <section class="notice" aria-label="Data coverage note">
-    <strong>Station coverage:</strong> This monitor is about 10 km from Siliguri Institute of Technology. Its readings are a city-area reference, not measurements taken on campus or at each practice ground.
-  </section>
-  <section class="station" aria-live="polite">
-    <div><div class="eyebrow">MONITORING STATION</div><h2 id="stationName">Connecting to Siliguri station…</h2><p id="sourceLine">CPCB via data.gov.in · Siliguri, West Bengal</p></div>
-    <dl class="station-times" aria-label="Reading timestamps">
-      <div class="time-entry">
-        <dt class="eyebrow">STATION REPORT TIME</dt>
-        <dd id="updatedAt">Loading…</dd>
+  <a class="skip" href="#readings">Skip to readings</a>
+
+  <header class="top">
+    <div class="brand">
+      CLEAR AIR WINDOW
+      <span class="live-mark"><i></i> LIVE STATION FEED</span>
+    </div>
+    <h1>Siliguri air readings</h1>
+    <p class="intro">Latest available pollutant readings from the Ward-32 Bapupara monitoring station.</p>
+  </header>
+
+  <main>
+    <section class="notice" aria-label="Data coverage note">
+      <strong>Station coverage:</strong>
+      This monitor is about 10 km from Siliguri Institute of Technology. Its readings are a city-area reference, not measurements taken on campus or at each practice ground.
+    </section>
+
+    <section class="station" aria-live="polite">
+      <div>
+        <div class="eyebrow">MONITORING STATION</div>
+        <h2 id="stationName">Connecting to Siliguri station…</h2>
+        <p id="sourceLine">CPCB via data.gov.in · Siliguri, West Bengal</p>
       </div>
-      <div class="time-entry">
-        <dt class="eyebrow">LAST CHECKED BY APP</dt>
-        <dd id="savedAt">Loading…</dd>
+      <dl class="station-times" aria-label="Reading timestamps">
+        <div class="time-entry">
+          <dt class="eyebrow">STATION REPORT TIME</dt>
+          <dd id="updatedAt">Loading…</dd>
+        </div>
+        <div class="time-entry">
+          <dt class="eyebrow">LAST CHECKED BY APP</dt>
+          <dd id="savedAt">Loading…</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="grounds" aria-labelledby="groundsTitle">
+      <div class="grounds-heading">
+        <div>
+          <p class="eyebrow">PRACTICE LOCATIONS</p>
+          <h2 id="groundsTitle">Cricket grounds near Siliguri</h2>
+        </div>
+        <p class="grounds-note">
+          Distances are measured from the Ward-32 Bapupara monitoring station.
+          Its reading is a city-area reference, not a measurement at each ground.
+        </p>
       </div>
-    </dl>
-  </section>
-  <div class="toolbar"><h2>Pollutant readings</h2><button id="refresh" type="button">↻ Refresh readings</button></div>
-  <p id="status" class="status" role="status">Fetching the latest available report…</p>
-  <section id="readings" class="grid" aria-live="polite" aria-label="Pollutant readings"></section>
-  <section class="method">
-    <h2>How to read this</h2>
-    <p>Values are shown exactly as returned by the data feed. The response does not include measurement units, and these pollutant averages are not the overall Indian AQI. We are not converting them or estimating conditions at the campus.</p>
-    <p class="source">Source: <a href="https://www.data.gov.in/resource/real-time-air-quality-index-various-locations" target="_blank" rel="noopener noreferrer">CPCB real-time air-quality data on data.gov.in</a>. Readings may be delayed or abnormal; check the source timestamp.</p>
-  </section>
-  <p class="fallback">Live feed unavailable? <a href="sample.html">Open the sample dashboard</a>.</p>
-</main>
-<footer>Clear Air Window · Live station readings are not a campus sensor or health advice.</footer>
-<script src="app.js?v=live-3"></script>
+      <div id="grounds" class="grounds-grid" aria-live="polite"></div>
+    </section>
+
+    <div class="toolbar">
+      <h2>Pollutant readings</h2>
+      <button id="refresh" type="button">↻ Refresh readings</button>
+    </div>
+
+    <p id="status" class="status" role="status">Fetching the latest available report…</p>
+    <section id="readings" class="grid" aria-live="polite" aria-label="Pollutant readings"></section>
+
+    <section class="method">
+      <h2>How to read this</h2>
+      <p>
+        Values are shown exactly as returned by the data feed. The response does
+        not include measurement units, and these pollutant averages are not the
+        overall Indian AQI. We are not converting them or estimating conditions
+        at the campus.
+      </p>
+      <p class="source">
+        Source:
+        <a href="https://www.data.gov.in/resource/real-time-air-quality-index-various-locations"
+           target="_blank" rel="noopener noreferrer">CPCB real-time air-quality data on data.gov.in</a>.
+        Readings may be delayed or abnormal; check the source timestamp.
+      </p>
+    </section>
+
+    <p class="fallback">
+      Live feed unavailable? <a href="sample.html">Open the sample dashboard</a>.
+    </p>
+  </main>
+
+  <footer>Clear Air Window · Live station readings are not a campus sensor or health advice.</footer>
+
+  <script src="app.js?v=live-4"></script>
 </body>
 </html>
-
