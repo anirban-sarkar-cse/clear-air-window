@@ -308,3 +308,137 @@ function updatePracticeTime() {
 practiceTime.addEventListener("change", updatePracticeTime);
 updatePracticeTime();
 setInterval(renderFreshness, 60000);
+
+const HISTORY_URL =
+  "https://ajflcrnmsx4fl3geqyj7cro5mq0yunfw.lambda-url.ap-south-1.on.aws/";
+
+const historyTimeSelect = document.getElementById("practiceTime");
+const historyStatus = document.getElementById("historyStatus");
+const historyResults = document.getElementById("historyResults");
+
+function getIndiaHour(date) {
+  const parts = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(date);
+
+  return Number(parts.find((part) => part.type === "hour")?.value);
+}
+
+function getTimeSlot(hour) {
+  if (hour >= 6 && hour < 9) return "Morning";
+  if (hour >= 15 && hour < 17) return "Afternoon";
+  if (hour >= 18 && hour < 20) return "Evening";
+  return null;
+}
+
+function makeHistoryCard(slot, readings, selectedSlot) {
+  const card = document.createElement("article");
+  card.className = "history-card";
+
+  if (slot === selectedSlot) {
+    card.classList.add("selected-slot");
+  }
+
+  const heading = document.createElement("h3");
+  heading.textContent = slot;
+
+  const average = document.createElement("p");
+  average.className = "history-average";
+
+  const count = document.createElement("p");
+  count.className = "history-detail";
+
+  if (readings.length === 0) {
+    average.textContent = "No saved readings";
+    count.textContent = "No matching station reports in the history yet.";
+  } else {
+    const mean = Math.round(
+      readings.reduce((total, reading) => total + reading.value, 0) /
+      readings.length
+    );
+
+    average.textContent = `PM2.5 reported average: ${mean}`;
+    count.textContent =
+      `${readings.length} distinct station report${readings.length === 1 ? "" : "s"}; unit not supplied`;
+  }
+
+  card.append(heading, average, count);
+  return card;
+}
+
+async function loadHistory() {
+  historyStatus.textContent = "Loading saved station history…";
+  historyResults.replaceChildren();
+
+  try {
+    const response = await fetch(`${HISTORY_URL}?limit=500`, {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error(`History endpoint returned HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+    const snapshots = Array.isArray(data.snapshots) ? data.snapshots : [];
+
+    // Count each station report timestamp once. Hourly fetches can save the
+    // same report more than once when the station has not published an update.
+    const uniqueReports = new Map();
+
+    for (const snapshot of snapshots) {
+      const timestamp = snapshot.sourceReportedAtIso;
+      if (!timestamp || !Array.isArray(snapshot.records)) continue;
+
+      const reportDate = new Date(timestamp);
+      if (Number.isNaN(reportDate.getTime())) continue;
+
+      const hour = getIndiaHour(reportDate);
+      const slot = getTimeSlot(hour);
+      if (!slot) continue;
+
+      const pm25 = snapshot.records.find(
+        (record) => record.pollutant === "PM2.5"
+      );
+
+      const value = Number(pm25?.average);
+      if (!Number.isFinite(value)) continue;
+
+      uniqueReports.set(timestamp, { slot, value });
+    }
+
+    const grouped = {
+      Morning: [],
+      Afternoon: [],
+      Evening: []
+    };
+
+    for (const report of uniqueReports.values()) {
+      grouped[report.slot].push(report);
+    }
+
+    const selectedLabel =
+      historyTimeSelect?.selectedOptions[0]?.textContent || "";
+    const selectedSlot = selectedLabel.split(" ")[0];
+
+    const slots = ["Morning", "Afternoon", "Evening"];
+    historyResults.replaceChildren(
+      ...slots.map((slot) =>
+        makeHistoryCard(slot, grouped[slot], selectedSlot)
+      )
+    );
+
+    const total = uniqueReports.size;
+    historyStatus.textContent = total
+      ? `Comparing ${total} distinct station report${total === 1 ? "" : "s"} by report time in India Standard Time. These are historical readings, not a forecast.`
+      : "No usable historical readings yet. The history table will fill when the source provides readings and the scheduled Lambda saves them.";
+  } catch (error) {
+    historyStatus.textContent =
+      `Could not load reading history (${error.message}).`;
+  }
+}
+
+historyTimeSelect?.addEventListener("change", loadHistory);
+loadHistory();
