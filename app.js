@@ -37,7 +37,17 @@ async function loadReadings() {
     }
 
     $("stationName").textContent = data.records[0].station || "Siliguri monitoring station";
-    $("updatedAt").textContent = `${data.records[0].updatedAt || "Time not supplied"} (IST)`;
+    const reportTime = data.updatedAt || data.records[0].updatedAt || "Time not supplied";
+$("updatedAt").textContent = `${reportTime} (IST)`;
+
+const checkedAt = new Date(data.savedAt);
+$("savedAt").textContent = Number.isNaN(checkedAt.getTime())
+  ? "Time unavailable"
+  : `${new Intl.DateTimeFormat("en-IN", {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: "Asia/Kolkata",
+    }).format(checkedAt)} IST`;
     $("sourceLine").textContent = `${data.source || "CPCB via data.gov.in"} · ${data.city || "Siliguri"}, West Bengal`;
 
     const records = [...data.records].sort((a, b) => ORDER.indexOf(a.pollutant) - ORDER.indexOf(b.pollutant));
