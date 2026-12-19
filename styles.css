@@ -388,3 +388,43 @@ footer {
     flex-direction: column;
   }
 }
+.practice-planner {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(220px, 2fr);
+  gap: 8px 14px;
+  align-items: center;
+  margin: 24px 0;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+
+.practice-planner label {
+  font-weight: 700;
+}
+
+.practice-planner select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #b7d0c3;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+.practice-planner .status {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  .practice-planner {
+    grid-template-columns: 1fr;
+  }
+
+  .practice-planner .status {
+    grid-column: auto;
+  }
+}
