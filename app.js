@@ -1,6 +1,9 @@
 const READINGS_URL =
   "https://k7vpundukjaqotvs65t7zaudfi0ahici.lambda-url.ap-south-1.on.aws/";
 
+const HISTORY_URL =
+  "https://ajflcrnmsx4fl3geqyj7cro5mq0yunfw.lambda-url.ap-south-1.on.aws/";
+
 const ORDER = ["PM2.5", "PM10", "NO2", "OZONE", "SO2", "NH3", "CO"];
 
 const STATION = {
@@ -48,7 +51,15 @@ const GROUNDS = [
 ];
 
 const $ = (id) => document.getElementById(id);
+
 let captainLocation = null;
+let reportTime = null;
+
+const practiceTime = $("practiceTime");
+const practiceTimeNote = $("practiceTimeNote");
+const historyTimeSelect = $("practiceTime");
+const historyStatus = $("historyStatus");
+const historyResults = $("historyResults");
 
 function valueText(value) {
   return Number.isFinite(value) ? String(value) : "—";
@@ -57,6 +68,7 @@ function valueText(value) {
 function distanceKm(from, to) {
   const toRadians = (degrees) => degrees * Math.PI / 180;
   const earthRadiusKm = 6371;
+
   const lat1 = toRadians(from.latitude);
   const lat2 = toRadians(to.latitude);
   const latDifference = toRadians(to.latitude - from.latitude);
@@ -67,11 +79,13 @@ function distanceKm(from, to) {
     Math.cos(lat1) * Math.cos(lat2) *
     Math.sin(lonDifference / 2) ** 2;
 
-  return earthRadiusKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return earthRadiusKm * 2 *
+    Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 function renderGrounds() {
   const container = $("grounds");
+  if (!container) return;
 
   const cards = GROUNDS.map((ground) => {
     const card = document.createElement("article");
@@ -102,13 +116,7 @@ function renderGrounds() {
     mapLink.rel = "noopener noreferrer";
     mapLink.textContent = "Open in Google Maps";
 
-    card.append(
-      heading,
-      captainDistance,
-      stationDistance,
-      coverage,
-      mapLink
-    );
+    card.append(heading, captainDistance, stationDistance, coverage, mapLink);
     return card;
   });
 
@@ -162,6 +170,8 @@ function useMyLocation() {
   const status = $("locationStatus");
   const button = $("locate");
 
+  if (!status || !button) return;
+
   if (!navigator.geolocation) {
     status.textContent = "This browser does not provide location access.";
     return;
@@ -173,11 +183,16 @@ function useMyLocation() {
   navigator.geolocation.getCurrentPosition(
     (position) => {
       captainLocation = {
-      latitude: position.coords.latitude,
-      longitude: position.coords.longitude
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude
       };
-      $("groundsNote").textContent =
-      "Each card shows straight-line distance from your location and from the Ward-32 station. The station reading is shared across grounds; it is not measured at each ground.";
+
+      const groundsNote = $("groundsNote");
+      if (groundsNote) {
+        groundsNote.textContent =
+          "Each card shows straight-line distance from your location and from the Ward-32 station. The station reading is shared across grounds; it is not measured at each ground.";
+      }
+
       renderGrounds();
 
       const accuracy = Math.round(position.coords.accuracy);
@@ -218,8 +233,8 @@ function makePollutantCard(record) {
   const caption = document.createElement("p");
   caption.className = "caption";
   caption.textContent = record.unit
-  ? `Hourly average · ${record.unit}`
-  : "Reported average · unit not supplied in response";
+    ? `Hourly average · ${record.unit}`
+    : "Reported average · unit not supplied in response";
 
   const range = document.createElement("dl");
   range.innerHTML =
@@ -230,20 +245,21 @@ function makePollutantCard(record) {
   return card;
 }
 
-let reportTime = null;
-
-// Station times look like "19-12-2026 14:00:00" and are India Standard Time.
+// The source report time is in India Standard Time.
 function parseStationTime(value) {
   if (!value) return null;
+
   const match = value.match(
     /^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2}):(\d{2})$/
   );
+
   if (!match) return null;
 
   const [, day, month, year, hour, minute, second] = match;
   const date = new Date(
     `${year}-${month}-${day}T${hour}:${minute}:${second}+05:30`
   );
+
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
@@ -252,6 +268,19 @@ function formatTimestamp(value) {
 
   const date = parseStationTime(value);
   if (!date) return `${value} (IST)`;
+
+  return new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Kolkata"
+  }).format(date) + " IST";
+}
+
+function formatCheckedAt(value) {
+  if (!value) return "Not supplied";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Time not supplied";
 
   return new Intl.DateTimeFormat("en-IN", {
     dateStyle: "medium",
@@ -275,61 +304,60 @@ function renderFreshness() {
     0,
     Math.round((Date.now() - reportTime.getTime()) / 60000)
   );
-  const f = freshness(minutes);
+
+  const freshnessInfo = freshness(minutes);
   badge.hidden = false;
-  badge.className = `tag ${f.css}`;
-  badge.textContent = f.label;
-  age.textContent = minutes === 0 ? "Reported just now" : `Reported ${ageText(minutes)}`;
-  if (f.label === "Stale") age.textContent += " · old reading, treat with caution";
-}
+  badge.className = `tag ${freshnessInfo.css}`;
+  badge.textContent = freshnessInfo.label;
 
-function formatCheckedAt(value) {
-  if (!value) return "Not supplied";
+  age.textContent = minutes === 0
+    ? "Reported just now"
+    : `Reported ${ageText(minutes)}`;
 
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Time not supplied";
-
-  return new Intl.DateTimeFormat("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Kolkata"
-  }).format(date) + " IST";
+  if (freshnessInfo.label === "Stale") {
+    age.textContent += " · old reading, treat with caution";
+  }
 }
 
 async function loadReadings() {
   const status = $("status");
   const button = $("refresh");
 
+  if (!status || !button) return;
+
   status.textContent = "Fetching the latest available report…";
   button.disabled = true;
 
   try {
     const response = await fetch(READINGS_URL, { cache: "no-store" });
+
     if (!response.ok) {
       throw new Error(`Endpoint returned HTTP ${response.status}`);
     }
 
     const data = await response.json();
+
     if (!Array.isArray(data.records) || data.records.length === 0) {
       throw new Error("No station readings were returned");
     }
 
+    const sourceTime = data.updatedAt || data.records[0].updatedAt;
+
     $("stationName").textContent =
       data.station || data.records[0].station || "Siliguri monitoring station";
-    $("updatedAt").textContent = formatTimestamp(
-      data.updatedAt || data.records[0].updatedAt
-    );
-    reportTime = parseStationTime(data.updatedAt || data.records[0].updatedAt);
+    $("updatedAt").textContent = formatTimestamp(sourceTime);
+    reportTime = parseStationTime(sourceTime);
     renderFreshness();
     $("savedAt").textContent = formatCheckedAt(data.savedAt);
     $("sourceLine").textContent =
-      `${data.source || "CPCB via data.gov.in"} · ${data.city || "Siliguri"}, West Bengal`;
+      `${data.source || "OpenAQ"} · ${data.city || "Siliguri"}, West Bengal`;
 
     const records = [...data.records].sort((a, b) => {
       const indexA = ORDER.indexOf(a.pollutant);
       const indexB = ORDER.indexOf(b.pollutant);
+
       return (indexA < 0 ? ORDER.length : indexA) -
-             (indexB < 0 ? ORDER.length : indexB);
+        (indexB < 0 ? ORDER.length : indexB);
     });
 
     $("readings").replaceChildren(...records.map(makePollutantCard));
@@ -342,32 +370,6 @@ async function loadReadings() {
     button.disabled = false;
   }
 }
-
-renderGrounds();
-
-if ($("locate")) {
-  $("locate").addEventListener("click", useMyLocation);
-}
-
-$("refresh").addEventListener("click", loadReadings);
-loadReadings();
-const practiceTime = document.getElementById("practiceTime");
-const practiceTimeNote = document.getElementById("practiceTimeNote");
-
-function updatePracticeTime() {
-  practiceTimeNote.textContent =
-    `Planned time: ${practiceTime.value}. The station reading shown is the latest available report, not an air-quality forecast for this time.`;
-}
-
-practiceTime.addEventListener("change", updatePracticeTime);
-updatePracticeTime();
-setInterval(renderFreshness, 60000);
-
-const HISTORY_URL =
-  "https://ajflcrnmsx4fl3geqyj7cro5mq0yunfw.lambda-url.ap-south-1.on.aws/";
-const historyTimeSelect = document.getElementById("practiceTime");
-const historyStatus = document.getElementById("historyStatus");
-const historyResults = document.getElementById("historyResults");
 
 function getIndiaHour(date) {
   const parts = new Intl.DateTimeFormat("en-IN", {
@@ -413,9 +415,10 @@ function makeHistoryCard(slot, readings, selectedSlot) {
     );
 
     const unit = readings[0].unit;
-    average.textContent = `Average PM2.5: ${mean}${unit ? ` ${unit}` : ""}`;
+    average.textContent =
+      `Average PM2.5: ${mean}${unit ? ` ${unit}` : ""}`;
     count.textContent =
-  `${readings.length} distinct station report${readings.length === 1 ? "" : "s"}`;
+      `${readings.length} distinct station report${readings.length === 1 ? "" : "s"}`;
   }
 
   card.append(heading, average, count);
@@ -423,10 +426,10 @@ function makeHistoryCard(slot, readings, selectedSlot) {
 }
 
 async function loadHistory() {
+  if (!historyStatus || !historyResults) return;
+
   historyStatus.textContent = "Loading saved station history…";
   historyResults.replaceChildren();
-  const selectedSlot = selectedLabel.split(" ")[0];
-  renderRecommendation(grouped, selectedSlot);
 
   try {
     const response = await fetch(`${HISTORY_URL}?limit=500`, {
@@ -439,9 +442,6 @@ async function loadHistory() {
 
     const data = await response.json();
     const snapshots = Array.isArray(data.snapshots) ? data.snapshots : [];
-
-    // Count each station report timestamp once. Hourly fetches can save the
-    // same report more than once when the station has not published an update.
     const uniqueReports = new Map();
 
     for (const snapshot of snapshots) {
@@ -451,8 +451,7 @@ async function loadHistory() {
       const reportDate = new Date(timestamp);
       if (Number.isNaN(reportDate.getTime())) continue;
 
-      const hour = getIndiaHour(reportDate);
-      const slot = getTimeSlot(hour);
+      const slot = getTimeSlot(getIndiaHour(reportDate));
       if (!slot) continue;
 
       const pm25 = snapshot.records.find(
@@ -484,6 +483,9 @@ async function loadHistory() {
       historyTimeSelect?.selectedOptions[0]?.textContent || "";
     const selectedSlot = selectedLabel.split(" ")[0];
 
+    // Render the recommendation only after grouped and selectedSlot exist.
+    renderRecommendation(grouped, selectedSlot);
+
     const slots = ["Morning", "Afternoon", "Evening"];
     historyResults.replaceChildren(
       ...slots.map((slot) =>
@@ -501,5 +503,21 @@ async function loadHistory() {
   }
 }
 
+function updatePracticeTime() {
+  if (!practiceTime || !practiceTimeNote) return;
+
+  practiceTimeNote.textContent =
+    `Planned time: ${practiceTime.value}. The station reading shown is the latest available report, not an air-quality forecast for this time.`;
+}
+
+renderGrounds();
+
+$("locate")?.addEventListener("click", useMyLocation);
+$("refresh")?.addEventListener("click", loadReadings);
+practiceTime?.addEventListener("change", updatePracticeTime);
 historyTimeSelect?.addEventListener("change", loadHistory);
+
+updatePracticeTime();
+loadReadings();
 loadHistory();
+setInterval(renderFreshness, 60000);
