@@ -6,6 +6,28 @@ function valueText(value) {
   return Number.isFinite(value) ? String(value) : "—";
 }
 
+function formatIstTimestamp(value) {
+  const source = String(value || "").trim();
+  const match = /^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2}):(\d{2})$/.exec(source);
+  const date = match
+    ? new Date(`${match[3]}-${match[2]}-${match[1]}T${match[4]}:${match[5]}:${match[6]}+05:30`)
+    : new Date(source);
+
+  if (!Number.isFinite(date.getTime())) return "Time unavailable";
+
+  const formatted = new Intl.DateTimeFormat("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Kolkata",
+  }).format(date);
+
+  return `${formatted} IST`;
+}
+
 function makeCard(record) {
   const card = document.createElement("article");
   card.className = "card";
@@ -37,17 +59,8 @@ async function loadReadings() {
     }
 
     $("stationName").textContent = data.records[0].station || "Siliguri monitoring station";
-    const reportTime = data.updatedAt || data.records[0].updatedAt || "Time not supplied";
-$("updatedAt").textContent = `${reportTime} (IST)`;
-
-const checkedAt = new Date(data.savedAt);
-$("savedAt").textContent = Number.isNaN(checkedAt.getTime())
-  ? "Time unavailable"
-  : `${new Intl.DateTimeFormat("en-IN", {
-      dateStyle: "medium",
-      timeStyle: "short",
-      timeZone: "Asia/Kolkata",
-    }).format(checkedAt)} IST`;
+    $("updatedAt").textContent = formatIstTimestamp(data.updatedAt || data.records[0].updatedAt);
+    $("savedAt").textContent = formatIstTimestamp(data.savedAt);
     $("sourceLine").textContent = `${data.source || "CPCB via data.gov.in"} · ${data.city || "Siliguri"}, West Bengal`;
 
     const records = [...data.records].sort((a, b) => ORDER.indexOf(a.pollutant) - ORDER.indexOf(b.pollutant));
