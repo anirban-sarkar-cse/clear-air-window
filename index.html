@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Clear Air Window | Siliguri live station readings</title>
-  <link rel="stylesheet" href="styles.css?v=live-5">
+  <title>Clear Air Window | Siliguri air readings</title>
+  <link rel="stylesheet" href="styles.css?v=openaq-history-1">
 </head>
 <body>
   <a class="skip" href="#readings">Skip to readings</a>
@@ -15,26 +15,30 @@
       <span class="live-mark"><i></i> LIVE STATION FEED</span>
     </div>
     <h1>Siliguri air readings</h1>
-    <p class="intro">Latest available pollutant readings from the Ward-32 Bapupara monitoring station.</p>
+    <p class="intro">
+      Latest available PM2.5 reading from the Ward-32 Bapupara monitoring station.
+    </p>
   </header>
 
   <main>
     <section class="notice" aria-label="Data coverage note">
       <strong>Station coverage:</strong>
-      This monitor is about 10 km from Siliguri Institute of Technology. Its readings are a city-area reference, not measurements taken on campus or at each practice ground.
+      This monitor is about 10 km from Siliguri Institute of Technology. Its
+      readings are a city-area reference, not measurements taken on campus or
+      at each practice ground.
     </section>
 
     <section class="station" aria-live="polite">
       <div>
         <div class="eyebrow">MONITORING STATION</div>
         <h2 id="stationName">Connecting to Siliguri station…</h2>
-        <p id="sourceLine">CPCB via data.gov.in · Siliguri, West Bengal</p>
+        <p id="sourceLine">OpenAQ · CPCB/WBPCB station · Siliguri, West Bengal</p>
       </div>
+
       <dl class="station-times" aria-label="Reading timestamps">
         <div class="time-entry">
           <dt class="eyebrow">STATION REPORT TIME</dt>
           <dd id="updatedAt">Loading…</dd>
-          <dd class="freshness-row"><span id="freshness" class="tag" hidden></span><span id="reportAge"></span></dd>
         </div>
         <div class="time-entry">
           <dt class="eyebrow">LAST CHECKED BY APP</dt>
@@ -42,24 +46,25 @@
         </div>
       </dl>
     </section>
+
     <section class="practice-planner" aria-labelledby="practiceTimeTitle">
-  <label id="practiceTimeTitle" for="practiceTime">Planned practice time</label>
-  <select id="practiceTime">
-    <option value="Morning (6–9 am)">Morning (6–9 am)</option>
-    <option value="Afternoon (3–5 pm)">Afternoon (3–5 pm)</option>
-    <option value="Evening (6–8 pm)">Evening (6–8 pm)</option>
-  </select>
-  <p id="practiceTimeNote" class="status" role="status">
-    Choose a time. The station reading below is the latest report, not an air-quality forecast for that time.
-  </p>
-</section>
+      <label id="practiceTimeTitle" for="practiceTime">Planned practice time</label>
+      <select id="practiceTime">
+        <option value="Morning (6–9 am)">Morning (6–9 am)</option>
+        <option value="Afternoon (3–5 pm)">Afternoon (3–5 pm)</option>
+        <option value="Evening (6–8 pm)">Evening (6–8 pm)</option>
+      </select>
+      <p id="practiceTimeNote" class="status" role="status">
+        Choose a time. The station reading is the latest report, not a forecast.
+      </p>
+    </section>
 
     <section class="history" aria-labelledby="historyTitle">
-  <h2 id="historyTitle">Recent readings by practice time</h2>
-    <p>
-      These are past station observations, not a forecast. They come from one
-      city monitoring station and are not separate measurements at each ground.
-    </p>
+      <h2 id="historyTitle">Recent readings by practice time</h2>
+      <p>
+        These are past PM2.5 observations, not a forecast. They come from one
+        city monitoring station and are not separate measurements at each ground.
+      </p>
       <p id="historyStatus" class="status" role="status">
         Loading saved station history…
       </p>
@@ -77,51 +82,54 @@
           Its reading is a city-area reference, not a measurement at each ground.
         </p>
       </div>
+
       <button id="locate" type="button">Use my location for distances</button>
-        <p id="locationStatus" class="status" role="status">
-          Distances are currently measured from the monitoring station.
-        </p>
+      <p id="locationStatus" class="status" role="status">
+        Distances are currently measured from the monitoring station.
+      </p>
       <div id="grounds" class="grounds-grid" aria-live="polite"></div>
     </section>
 
     <div class="toolbar">
-      <h2>Pollutant readings</h2>
-      <button id="refresh" type="button">↻ Refresh readings</button>
+      <h2>Latest PM2.5 reading</h2>
+      <button id="refresh" type="button">↻ Refresh reading</button>
     </div>
 
-    <p id="status" class="status" role="status">Fetching the latest available report…</p>
-    <section id="readings" class="grid" aria-live="polite" aria-label="Pollutant readings"></section>
+    <p id="status" class="status" role="status">
+      Fetching the latest available report…
+    </p>
+    <section id="readings" class="grid" aria-live="polite" aria-label="Latest pollutant readings"></section>
 
     <section class="method">
       <h2>How to read this</h2>
       <p>
-        Values are shown exactly as returned by the data feed. The response does
-        not include measurement units, and these pollutant averages are not the
-        overall Indian AQI. We are not converting them or estimating conditions
-        at the campus.
-      </p>
-      <p>
-        The Fresh / Aging / Stale label is based on how long ago the station
-        reported: Fresh is 60 minutes or less, Aging is over 60 up to 180
-        minutes, and Stale is over 180 minutes. It describes the age of the
-        report, not how clean the air is.
+        PM2.5 values and units are shown as provided by OpenAQ. They are
+        pollutant concentrations in µg/m³, not the overall Indian AQI.
+        Historical averages summarize the station reports available for each
+        time window; they are not forecasts or health advice.
       </p>
       <p class="source">
         Source:
-        <a href="https://www.data.gov.in/resource/real-time-air-quality-index-various-locations"
-           target="_blank" rel="noopener noreferrer">CPCB real-time air-quality data on data.gov.in</a>.
-        Readings may be delayed or abnormal; check the source timestamp.
+        <a
+          href="https://explore.openaq.org/locations/5648"
+          target="_blank"
+          rel="noopener noreferrer"
+        >OpenAQ: Ward-32 Bapupara station</a>.
+        OpenAQ lists CPCB as the data provider. Readings may be delayed;
+        check the station report time.
       </p>
     </section>
 
     <p class="fallback">
-      Live feed unavailable? <a href="sample.html">Open the sample dashboard</a>.
+      Live feed unavailable?
+      <a href="sample.html">Open the sample dashboard</a>.
     </p>
   </main>
 
-  <footer>Clear Air Window · Live station readings are not a campus sensor or health advice.</footer>
+  <footer>
+    Clear Air Window · The station is not a campus sensor or health advice.
+  </footer>
 
-  <script src="logic.js"></script>
-  <script src="app.js?v=live-5"></script>
+  <script src="app.js?v=openaq-history-1"></script>
 </body>
 </html>

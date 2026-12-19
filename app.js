@@ -364,7 +364,7 @@ function makeHistoryCard(slot, readings, selectedSlot) {
     const unit = readings[0].unit;
     average.textContent = `Average PM2.5: ${mean}${unit ? ` ${unit}` : ""}`;
     count.textContent =
-      `${readings.length} distinct station report${readings.length === 1 ? "" : "s"}; unit not supplied`;
+  `${readings.length} distinct station report${readings.length === 1 ? "" : "s"}`;
   }
 
   card.append(heading, average, count);
