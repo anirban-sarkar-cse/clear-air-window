@@ -365,7 +365,6 @@ setInterval(renderFreshness, 60000);
 
 const HISTORY_URL =
   "https://ajflcrnmsx4fl3geqyj7cro5mq0yunfw.lambda-url.ap-south-1.on.aws/";
-
 const historyTimeSelect = document.getElementById("practiceTime");
 const historyStatus = document.getElementById("historyStatus");
 const historyResults = document.getElementById("historyResults");
