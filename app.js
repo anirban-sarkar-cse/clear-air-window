@@ -425,6 +425,7 @@ function makeHistoryCard(slot, readings, selectedSlot) {
 async function loadHistory() {
   historyStatus.textContent = "Loading saved station history…";
   historyResults.replaceChildren();
+  const selectedSlot = selectedLabel.split(" ")[0];
   renderRecommendation(grouped, selectedSlot);
 
   try {
