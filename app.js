@@ -115,6 +115,49 @@ function renderGrounds() {
   container.replaceChildren(...cards);
 }
 
+function renderRecommendation(grouped, selectedSlot) {
+  const container = $("recommendationContent");
+  if (!container) return;
+
+  const closestGround = GROUNDS.reduce((closest, ground) =>
+    distanceKm(STATION, ground) < distanceKm(STATION, closest)
+      ? ground
+      : closest
+  );
+
+  const stationDistance = distanceKm(STATION, closestGround).toFixed(1);
+  const reports = grouped[selectedSlot] || [];
+  const selectedTime = historyTimeSelect?.value || selectedSlot;
+
+  const heading = document.createElement("h3");
+  heading.textContent =
+    `${closestGround.name} · ${stationDistance} km from Ward-32 station`;
+
+  const details = document.createElement("p");
+
+  if (reports.length > 0) {
+    const average = Math.round(
+      reports.reduce((sum, report) => sum + report.value, 0) / reports.length
+    );
+    const unit = reports.find((report) => report.unit)?.unit || "µg/m³";
+
+    details.textContent =
+      `${selectedTime}: historical PM2.5 average ${average} ${unit} ` +
+      `from ${reports.length} distinct station reports.`;
+  } else {
+    details.textContent =
+      `No saved PM2.5 reports are available for ${selectedTime} yet.`;
+  }
+
+  const note = document.createElement("p");
+  note.className = "recommendation-note";
+  note.textContent =
+    "This identifies the closest monitoring coverage, not the cleanest ground. " +
+    "All grounds use the same station data; historical readings are not a forecast.";
+
+  container.replaceChildren(heading, details, note);
+}
+
 function useMyLocation() {
   const status = $("locationStatus");
   const button = $("locate");
@@ -383,6 +426,7 @@ function makeHistoryCard(slot, readings, selectedSlot) {
 async function loadHistory() {
   historyStatus.textContent = "Loading saved station history…";
   historyResults.replaceChildren();
+  renderRecommendation(grouped, selectedSlot);
 
   try {
     const response = await fetch(`${HISTORY_URL}?limit=500`, {
