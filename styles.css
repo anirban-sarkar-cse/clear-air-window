@@ -95,3 +95,33 @@ footer { padding-top: 18px; padding-bottom: 26px; border-top: 1px solid var(--li
   .practice-planner > * { grid-column: 1; }
   .practice-planner, .method, section:has(#bestTimeContent), section:has(#recommendationContent) { padding: 16px; }
 }
+/* Highlight cricket ground names */
+.ground-card h3 {
+  color: #155b43;
+  background: #e5f3e9;
+  border-left: 4px solid #237555;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 0 0 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* Ground card hover effect */
+.ground-card {
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.ground-card:hover {
+  border-color: #91bba1;
+  box-shadow: 0 5px 16px rgba(35, 117, 85, 0.12);
+}
+
+/* Keep station names visually separate */
+.station-comparison h4 {
+  color: #34564b;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
