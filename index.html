@@ -12,9 +12,9 @@
       CLEAR AIR WINDOW
       <span class="live-mark"><i></i> STATION FEED</span>
     </div>
-    <h1>Cricket practice planner</h1>
+    <h1>Cricket Practice Time Planner</h1>
     <p class="intro">
-      Compare historical air readings and cricket ground coverage in Siliguri.
+      Compare historical air quality readings and cricket ground coverage in Siliguri.
     </p>
   </header>
 
@@ -31,28 +31,27 @@
           <dd id="updatedAt">Loading…</dd>
         </div>
         <div class="time-entry">
-          <dt class="eyebrow">LAST SAVED BY AWS</dt>
+          <dt class="eyebrow">LAST FETCHED BY APP</dt>
           <dd id="savedAt">Loading…</dd>
         </div>
       </dl>
     </section>
 
     <section class="notice">
-      <strong>Station coverage:</strong>
-      All grounds currently share the Ward-32 Bapupara station data.
-      These readings describe conditions at the station, and local conditions
-      at each ground may differ.
+      <strong>Coverage Note:</strong>
+      Shared station data(Ward-32 Bapupara, Siliguri-WBPCB / Dakua, Darjeeling, West Bengal). 
+      Local grounds conditions may vary.
     </section>
 
     <section class="practice-planner">
       <p class="eyebrow">CAPTAIN'S PLANNER</p>
-      <h2>Choose practice time</h2>
+      <h2>Choose Practice Time</h2>
 
       <label for="practiceTime">Practice window</label>
       <select id="practiceTime">
         <option value="Morning">Morning (6–9 am)</option>
-        <option value="Afternoon">Afternoon (3–5 pm)</option>
-        <option value="Evening">Evening (6–8 pm)</option>
+        <option value="Afternoon">Afternoon (3–6 pm)</option>
+        <option value="Evening">Evening (6–9 pm)</option>
       </select>
 
       <p id="practiceTimeNote" class="status" role="status"></p>
@@ -60,7 +59,7 @@
 
     <section class="method" aria-labelledby="bestTimeTitle">
       <p class="eyebrow">HISTORICAL COMPARISON</p>
-      <h2 id="bestTimeTitle">Best observed practice time</h2>
+      <h2 id="bestTimeTitle">Best Observed Practice Time</h2>
       <div id="bestTimeContent" aria-live="polite">
         Loading historical readings…
       </div>
@@ -70,7 +69,7 @@
       <div class="grounds-heading">
         <div>
           <p class="eyebrow">SELECTED WINDOW</p>
-          <h2>Practice recommendation</h2>
+          <h2>Practice Recommendation</h2>
         </div>
       </div>
       <div id="recommendationContent" aria-live="polite">
@@ -81,8 +80,7 @@
     <section>
       <h2>Recent readings by practice time</h2>
       <p>
-        Historical PM2.5 observations from the monitoring station.
-        Times are in IST.
+        Historical PM2.5 observations from the monitoring station(IST)
       </p>
       <p id="historyStatus" class="status" role="status"></p>
       <div id="historyResults" class="history-grid"></div>
@@ -145,7 +143,7 @@
   </main>
 
   <footer>
-    Clear Air Window · Campus cricket planning
+    Clear Air Window · Cricket Practice Planner
   </footer>
 
   <script src="app.js?v=practice-5"></script>
