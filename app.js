@@ -4,7 +4,7 @@ const READINGS_URL =
 const HISTORY_URL =
   "https://ajflcrnmsx4fl3geqyj7cro5mq0yunfw.lambda-url.ap-south-1.on.aws/";
 
-const ORDER = ["PM2.5", "PM10", "NO2", "OZONE", "SO2", "NH3", "CO"];
+const $ = (id) => document.getElementById(id);
 
 const STATION = {
   latitude: 26.6879226,
@@ -12,12 +12,6 @@ const STATION = {
 };
 
 const GROUNDS = [
-  {
-    name: "SIT Ground",
-    latitude: 26.7677011,
-    longitude: 88.3766611,
-    mapUrl: "https://maps.app.goo.gl/mdnaajrbxX4rUzzcA"
-  },
   {
     name: "Ila Pal Choudhury Playground",
     latitude: 26.7842775,
@@ -31,7 +25,7 @@ const GROUNDS = [
     mapUrl: "https://maps.app.goo.gl/eHDKgGRkKYMir4m47"
   },
   {
-    name: "NBU Cricket Ground",
+    name: "NBU Cricket Ground, managed by C.A.B.",
     latitude: 26.7126829,
     longitude: 88.3508099,
     mapUrl: "https://maps.app.goo.gl/DCm6mXDDykWfpQqt8"
@@ -47,329 +41,74 @@ const GROUNDS = [
     latitude: 26.7416198,
     longitude: 88.4029682,
     mapUrl: "https://maps.app.goo.gl/xMwDjo1P7aiCy54WA"
+  },
+  {
+    name: "SIT Ground",
+    latitude: 26.7677011,
+    longitude: 88.3766611,
+    mapUrl: "https://maps.app.goo.gl/mdnaajrbxX4rUzzcA"
   }
-  
 ];
 
-const $ = (id) => document.getElementById(id);
+const SLOTS = ["Morning", "Afternoon", "Evening"];
 
 let captainLocation = null;
-let reportTime = null;
+let grouped = {
+  Morning: [],
+  Afternoon: [],
+  Evening: []
+};
 
-const practiceTime = $("practiceTime");
-const practiceTimeNote = $("practiceTimeNote");
-const historyTimeSelect = $("practiceTime");
-const historyStatus = $("historyStatus");
-const historyResults = $("historyResults");
-
-function valueText(value) {
-  return Number.isFinite(value) ? String(value) : "—";
-}
+let historyLoaded = false;
 
 function distanceKm(from, to) {
-  const toRadians = (degrees) => degrees * Math.PI / 180;
-  const earthRadiusKm = 6371;
-
-  const lat1 = toRadians(from.latitude);
-  const lat2 = toRadians(to.latitude);
-  const latDifference = toRadians(to.latitude - from.latitude);
-  const lonDifference = toRadians(to.longitude - from.longitude);
+  const rad = (degrees) => degrees * Math.PI / 180;
+  const lat1 = rad(from.latitude);
+  const lat2 = rad(to.latitude);
+  const dLat = rad(to.latitude - from.latitude);
+  const dLon = rad(to.longitude - from.longitude);
 
   const a =
-    Math.sin(latDifference / 2) ** 2 +
+    Math.sin(dLat / 2) ** 2 +
     Math.cos(lat1) * Math.cos(lat2) *
-    Math.sin(lonDifference / 2) ** 2;
+    Math.sin(dLon / 2) ** 2;
 
-  return earthRadiusKm * 2 *
-    Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return 6371 * 2 *
+    Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
 }
 
-function renderGrounds() {
-  const container = $("grounds");
-  if (!container) return;
-
-  const cards = GROUNDS.map((ground) => {
-    const card = document.createElement("article");
-    card.className = "ground-card";
-
-    const heading = document.createElement("h3");
-    heading.textContent = ground.name;
-
-    const captainDistance = document.createElement("p");
-    captainDistance.className = "ground-distance";
-    captainDistance.textContent = captainLocation
-      ? `${distanceKm(captainLocation, ground).toFixed(1)} km from your location`
-      : "Allow location to see your distance";
-
-    const stationDistance = document.createElement("p");
-    stationDistance.className = "ground-distance";
-    stationDistance.textContent =
-      `${distanceKm(STATION, ground).toFixed(1)} km from Ward-32 station`;
-
-    const coverage = document.createElement("p");
-    coverage.className = "ground-coverage";
-    coverage.textContent =
-      "Uses the station reading shown above; no sensor at this ground.";
-
-    const mapLink = document.createElement("a");
-    mapLink.href = ground.mapUrl;
-    mapLink.target = "_blank";
-    mapLink.rel = "noopener noreferrer";
-    mapLink.textContent = "Open in Google Maps";
-
-    card.append(heading, captainDistance, stationDistance, coverage, mapLink);
-    return card;
-  });
-
-  container.replaceChildren(...cards);
+function makeElement(tag, text, className = "") {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (className) element.className = className;
+  return element;
 }
 
-function renderRecommendation(grouped, selectedSlot) {
-  const container = $("recommendationContent");
-  if (!container) return;
+function formatTime(value) {
+  if (!value) return "Time unavailable";
 
-  const closestGround = GROUNDS.reduce((closest, ground) =>
-    distanceKm(STATION, ground) < distanceKm(STATION, closest)
-      ? ground
-      : closest
-  );
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Time unavailable";
 
-  const stationDistance = distanceKm(STATION, closestGround).toFixed(1);
-  const reports = grouped[selectedSlot] || [];
-  const selectedTime = historyTimeSelect?.value || selectedSlot;
-
-  const heading = document.createElement("h3");
-  heading.textContent =
-    `${closestGround.name} · ${stationDistance} km from Ward-32 station`;
-
-  const details = document.createElement("p");
-
-  if (reports.length > 0) {
-    const average = Math.round(
-      reports.reduce((sum, report) => sum + report.value, 0) / reports.length
-    );
-    const unit = reports.find((report) => report.unit)?.unit || "µg/m³";
-
-    details.textContent =
-      `${selectedTime}: historical PM2.5 average ${average} ${unit} ` +
-      `from ${reports.length} distinct station reports.`;
-  } else {
-    details.textContent =
-      `No saved PM2.5 reports are available for ${selectedTime} yet.`;
-  }
-
-  const note = document.createElement("p");
-  note.className = "recommendation-note";
-  note.textContent =
-    "This identifies the closest monitoring coverage, not the cleanest ground. " +
-    "All grounds use the same station data; historical readings are not a forecast.";
-
-  container.replaceChildren(heading, details, note);
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    dateStyle: "medium",
+    timeStyle: "short"
+  }).format(date) + " IST";
 }
 
-function useMyLocation() {
-  const status = $("locationStatus");
-  const button = $("locate");
-
-  if (!status || !button) return;
-
-  if (!navigator.geolocation) {
-    status.textContent = "This browser does not provide location access.";
-    return;
-  }
-
-  button.disabled = true;
-  status.textContent = "Requesting your location permission…";
-
-  navigator.geolocation.getCurrentPosition(
-    (position) => {
-      captainLocation = {
-        latitude: position.coords.latitude,
-        longitude: position.coords.longitude
-      };
-
-      const groundsNote = $("groundsNote");
-      if (groundsNote) {
-        groundsNote.textContent =
-          "Each card shows straight-line distance from your location and from the Ward-32 station. The station reading is shared across grounds; it is not measured at each ground.";
-      }
-
-      renderGrounds();
-
-      const accuracy = Math.round(position.coords.accuracy);
-      status.textContent =
-        `Distances are straight-line estimates from your location (GPS accuracy about ${accuracy} m). Your location stays in this browser.`;
-      button.disabled = false;
-    },
-    (error) => {
-      const messages = {
-        1: "Location permission was denied. Allow location access in your browser and try again.",
-        2: "Your location could not be determined. Check your device’s location setting and try again.",
-        3: "Location lookup timed out. Try again."
-      };
-
-      status.textContent =
-        messages[error.code] || "Could not get your location. Try again.";
-      button.disabled = false;
-    },
-    {
-      enableHighAccuracy: true,
-      timeout: 15000,
-      maximumAge: 60000
-    }
-  );
-}
-
-function makePollutantCard(record) {
-  const card = document.createElement("article");
-  card.className = "card";
-
-  const heading = document.createElement("h3");
-  heading.textContent = record.pollutant || "Unknown pollutant";
-
-  const average = document.createElement("p");
-  average.className = "average";
-  average.textContent = valueText(record.average);
-
-  const caption = document.createElement("p");
-  caption.className = "caption";
-  caption.textContent = record.unit
-    ? `Hourly average · ${record.unit}`
-    : "Reported average · unit not supplied in response";
-
-  const range = document.createElement("dl");
-  range.innerHTML =
-    `<dt>Minimum</dt><dd>${valueText(record.min)}</dd>` +
-    `<dt>Maximum</dt><dd>${valueText(record.max)}</dd>`;
-
-  card.append(heading, average, caption, range);
-  return card;
-}
-
-// The source report time is in India Standard Time.
 function parseStationTime(value) {
   if (!value) return null;
 
-  const match = value.match(
+  const match = String(value).match(
     /^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2}):(\d{2})$/
   );
 
   if (!match) return null;
 
   const [, day, month, year, hour, minute, second] = match;
-  const date = new Date(
-    `${year}-${month}-${day}T${hour}:${minute}:${second}+05:30`
-  );
 
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
-function formatTimestamp(value) {
-  if (!value) return "Time not supplied";
-
-  const date = parseStationTime(value);
-  if (!date) return `${value} (IST)`;
-
-  return new Intl.DateTimeFormat("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Kolkata"
-  }).format(date) + " IST";
-}
-
-function formatCheckedAt(value) {
-  if (!value) return "Not supplied";
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Time not supplied";
-
-  return new Intl.DateTimeFormat("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Kolkata"
-  }).format(date) + " IST";
-}
-
-function renderFreshness() {
-  const badge = $("freshness");
-  const age = $("reportAge");
-  if (!badge || !age) return;
-
-  if (!reportTime) {
-    badge.hidden = true;
-    age.textContent = "Report age unknown";
-    return;
-  }
-
-  const minutes = Math.max(
-    0,
-    Math.round((Date.now() - reportTime.getTime()) / 60000)
-  );
-
-  const freshnessInfo = freshness(minutes);
-  badge.hidden = false;
-  badge.className = `tag ${freshnessInfo.css}`;
-  badge.textContent = freshnessInfo.label;
-
-  age.textContent = minutes === 0
-    ? "Reported just now"
-    : `Reported ${ageText(minutes)}`;
-
-  if (freshnessInfo.label === "Stale") {
-    age.textContent += " · old reading, treat with caution";
-  }
-}
-
-async function loadReadings() {
-  const status = $("status");
-  const button = $("refresh");
-
-  if (!status || !button) return;
-
-  status.textContent = "Fetching the latest available report…";
-  button.disabled = true;
-
-  try {
-    const response = await fetch(READINGS_URL, { cache: "no-store" });
-
-    if (!response.ok) {
-      throw new Error(`Endpoint returned HTTP ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    if (!Array.isArray(data.records) || data.records.length === 0) {
-      throw new Error("No station readings were returned");
-    }
-
-    const sourceTime = data.updatedAt || data.records[0].updatedAt;
-
-    $("stationName").textContent =
-      data.station || data.records[0].station || "Siliguri monitoring station";
-    $("updatedAt").textContent = formatTimestamp(sourceTime);
-    reportTime = parseStationTime(sourceTime);
-    renderFreshness();
-    $("savedAt").textContent = formatCheckedAt(data.savedAt);
-    $("sourceLine").textContent =
-      `${data.source || "OpenAQ"} · ${data.city || "Siliguri"}, West Bengal`;
-
-    const records = [...data.records].sort((a, b) => {
-      const indexA = ORDER.indexOf(a.pollutant);
-      const indexB = ORDER.indexOf(b.pollutant);
-
-      return (indexA < 0 ? ORDER.length : indexA) -
-        (indexB < 0 ? ORDER.length : indexB);
-    });
-
-    $("readings").replaceChildren(...records.map(makePollutantCard));
-    status.textContent =
-      `Showing ${records.length} pollutant readings from the latest saved station report.`;
-  } catch (error) {
-    status.textContent =
-      `Could not load live readings (${error.message}). The ground locations are still shown; use the sample dashboard link below for sample readings.`;
-  } finally {
-    button.disabled = false;
-  }
+  return `${year}-${month}-${day}T${hour}:${minute}:${second}+05:30`;
 }
 
 function getIndiaHour(date) {
@@ -389,48 +128,206 @@ function getTimeSlot(hour) {
   return null;
 }
 
-function makeHistoryCard(slot, readings, selectedSlot) {
-  const card = document.createElement("article");
-  card.className = "history-card";
+function averageFor(slot) {
+  const reports = grouped[slot] || [];
+  if (!reports.length) return null;
 
-  if (slot === selectedSlot) {
-    card.classList.add("selected-slot");
-  }
+  return reports.reduce((sum, report) => sum + report.value, 0)
+    / reports.length;
+}
 
-  const heading = document.createElement("h3");
-  heading.textContent = slot;
+function closestStationGround() {
+  return [...GROUNDS].sort(
+    (a, b) => distanceKm(STATION, a) - distanceKm(STATION, b)
+  )[0];
+}
 
-  const average = document.createElement("p");
-  average.className = "history-average";
+function renderGrounds() {
+  const container = $("grounds");
+  if (!container) return;
 
-  const count = document.createElement("p");
-  count.className = "history-detail";
+  const ordered = [...GROUNDS].sort((a, b) => {
+    const origin = captainLocation || STATION;
+    return distanceKm(origin, a) - distanceKm(origin, b);
+  });
 
-  if (readings.length === 0) {
-    average.textContent = "No saved readings";
-    count.textContent = "No matching station reports in the history yet.";
-  } else {
-    const mean = Math.round(
-      readings.reduce((total, reading) => total + reading.value, 0) /
-      readings.length
+  const cards = ordered.map((ground) => {
+    const card = document.createElement("article");
+    card.className = "ground-card";
+
+    card.append(
+      makeElement("h3", ground.name),
+      makeElement(
+        "p",
+        `${distanceKm(STATION, ground).toFixed(1)} km from station`,
+        "ground-distance"
+      )
     );
 
-    const unit = readings[0].unit;
-    average.textContent =
-      `Average PM2.5: ${mean}${unit ? ` ${unit}` : ""}`;
-    count.textContent =
-      `${readings.length} distinct station report${readings.length === 1 ? "" : "s"}`;
+    if (captainLocation) {
+      card.append(
+        makeElement(
+          "p",
+          `${distanceKm(captainLocation, ground).toFixed(1)} km from you`,
+          "ground-distance"
+        )
+      );
+    }
+
+    card.append(
+      makeElement(
+        "p",
+        "Station reference only. No sensor at this ground.",
+        "ground-coverage"
+      )
+    );
+
+    const link = makeElement("a", "Open in Google Maps");
+    link.href = ground.mapUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    card.append(link);
+
+    return card;
+  });
+
+  container.replaceChildren(...cards);
+}
+
+function renderHistory() {
+  const selected = $("practiceTime").value;
+
+  const cards = SLOTS.map((slot) => {
+    const card = document.createElement("article");
+    card.className = "history-card";
+
+    if (slot === selected) card.classList.add("selected-slot");
+
+    const average = averageFor(slot);
+
+    card.append(makeElement("h3", slot));
+
+    if (average === null) {
+      card.append(
+        makeElement("p", "No saved readings", "history-average")
+      );
+    } else {
+      card.append(
+        makeElement(
+          "p",
+          `${average.toFixed(1)} µg/m³`,
+          "history-average"
+        ),
+        makeElement(
+          "p",
+          `${grouped[slot].length} distinct station reports`,
+          "history-detail"
+        )
+      );
+    }
+
+    return card;
+  });
+
+  $("historyResults").replaceChildren(...cards);
+}
+
+function renderBestTime() {
+  const container = $("bestTimeContent");
+
+  const ranked = SLOTS
+    .map((slot) => ({
+      slot,
+      average: averageFor(slot),
+      count: grouped[slot].length
+    }))
+    .filter((item) => item.average !== null)
+    .sort((a, b) => a.average - b.average);
+
+  if (!ranked.length) {
+    container.textContent =
+      "No historical reports are available to compare yet.";
+    return;
   }
 
-  card.append(heading, average, count);
-  return card;
+  const best = ranked[0];
+  const ties = ranked.filter(
+    (item) => Math.abs(item.average - best.average) < 0.000001
+  );
+
+  const heading = makeElement(
+    "h3",
+    ties.length > 1
+      ? `Joint lowest observed: ${ties.map((item) => item.slot).join(", ")}`
+      : `${best.slot} — lowest observed PM2.5`
+  );
+
+  const detail = makeElement(
+    "p",
+    `Average ${best.average.toFixed(1)} µg/m³ across ` +
+    `${best.count} distinct station reports.`
+  );
+
+  const note = makeElement(
+    "p",
+    ranked.length < 3
+      ? "Some time windows have no reports. The comparison is incomplete."
+      : "Based on available historical reports. Check the latest conditions before practice.",
+    "recommendation-note"
+  );
+
+  container.replaceChildren(heading, detail, note);
+}
+
+function renderRecommendation() {
+  const container = $("recommendationContent");
+  const selected = $("practiceTime").value;
+  const ground = closestStationGround();
+  const average = averageFor(selected);
+
+  const heading = makeElement(
+    "h3",
+    `${selected} · ${ground.name}`
+  );
+
+  const coverage = makeElement(
+    "p",
+    `${distanceKm(STATION, ground).toFixed(1)} km from the monitoring station.`
+  );
+
+  let detailText = "History is loading…";
+
+  if (historyLoaded) {
+    detailText = average === null
+      ? `No saved PM2.5 reports for ${selected}.`
+      : `${selected} historical average: ${average.toFixed(1)} µg/m³ ` +
+        `from ${grouped[selected].length} distinct reports.`;
+  }
+
+  const detail = makeElement("p", detailText);
+
+  const note = makeElement(
+    "p",
+    "This ground has the closest station coverage among the listed grounds. " +
+    "Ground-level air quality has not been measured here.",
+    "recommendation-note"
+  );
+
+  container.replaceChildren(heading, coverage, detail, note);
+}
+
+function updatePracticeTime() {
+  const selected = $("practiceTime").value;
+
+  $("practiceTimeNote").textContent =
+    `${selected} selected. Showing historical station readings for this window.`;
+
+  renderHistory();
+  renderRecommendation();
 }
 
 async function loadHistory() {
-  if (!historyStatus || !historyResults) return;
-
-  historyStatus.textContent = "Loading saved station history…";
-  historyResults.replaceChildren();
+  $("historyStatus").textContent = "Loading saved station history…";
 
   try {
     const response = await fetch(`${HISTORY_URL}?limit=500`, {
@@ -438,87 +335,179 @@ async function loadHistory() {
     });
 
     if (!response.ok) {
-      throw new Error(`History endpoint returned HTTP ${response.status}`);
+      throw new Error(`HTTP ${response.status}`);
     }
 
     const data = await response.json();
     const snapshots = Array.isArray(data.snapshots) ? data.snapshots : [];
-    const uniqueReports = new Map();
+    const unique = new Map();
 
     for (const snapshot of snapshots) {
       const timestamp = snapshot.sourceReportedAtIso;
       if (!timestamp || !Array.isArray(snapshot.records)) continue;
 
-      const reportDate = new Date(timestamp);
-      if (Number.isNaN(reportDate.getTime())) continue;
+      const date = new Date(timestamp);
+      if (Number.isNaN(date.getTime())) continue;
 
-      const slot = getTimeSlot(getIndiaHour(reportDate));
+      const slot = getTimeSlot(getIndiaHour(date));
       if (!slot) continue;
 
-      const pm25 = snapshot.records.find(
-        (record) => record.pollutant === "PM2.5"
+      const record = snapshot.records.find(
+        (item) => item.pollutant === "PM2.5"
       );
 
-      const value = Number(pm25?.average);
-      if (!Number.isFinite(value)) continue;
+      if (!record || record.average == null || record.average === "") continue;
 
-      uniqueReports.set(timestamp, {
-        slot,
-        value,
-        unit: pm25.unit || "",
-        reportDate
-      });
+      const value = Number(record.average);
+      if (!Number.isFinite(value) || value < 0) continue;
+
+      unique.set(date.toISOString(), { slot, value });
     }
 
-    const grouped = {
+    grouped = {
       Morning: [],
       Afternoon: [],
       Evening: []
     };
 
-    for (const report of uniqueReports.values()) {
+    for (const report of unique.values()) {
       grouped[report.slot].push(report);
     }
 
-    const selectedLabel =
-      historyTimeSelect?.selectedOptions[0]?.textContent || "";
-    const selectedSlot = selectedLabel.split(" ")[0];
+    historyLoaded = true;
 
-    // Render the recommendation only after grouped and selectedSlot exist.
-    renderRecommendation(grouped, selectedSlot);
+    const count = unique.size;
 
-    const slots = ["Morning", "Afternoon", "Evening"];
-    historyResults.replaceChildren(
-      ...slots.map((slot) =>
-        makeHistoryCard(slot, grouped[slot], selectedSlot)
-      )
-    );
+    $("historyStatus").textContent = count
+      ? `Comparing ${count} distinct reports in the selected time windows.`
+      : "No matching historical reports are available yet.";
 
-    const total = uniqueReports.size;
-    historyStatus.textContent = total
-      ? `Comparing ${total} distinct station report${total === 1 ? "" : "s"} by report time in India Standard Time. These are historical readings, not a forecast.`
-      : "No usable historical readings yet. The history table will fill when the source provides readings and the scheduled Lambda saves them.";
+    renderHistory();
+    renderBestTime();
+    renderRecommendation();
+
   } catch (error) {
-    historyStatus.textContent =
-      `Could not load reading history (${error.message}).`;
+    $("historyStatus").textContent =
+      `Could not load history (${error.message}).`;
+
+    $("bestTimeContent").textContent =
+      "Historical comparison is temporarily unavailable.";
   }
 }
 
-function updatePracticeTime() {
-  if (!practiceTime || !practiceTimeNote) return;
+async function loadReadings() {
+  $("refresh").disabled = true;
+  $("status").textContent = "Fetching latest saved reading…";
 
-  practiceTimeNote.textContent =
-    `Planned time: ${practiceTime.value}. The station reading shown is the latest available report, not an air-quality forecast for this time.`;
+  try {
+    const response = await fetch(READINGS_URL, {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data.records) || !data.records.length) {
+      throw new Error("No station readings found");
+    }
+
+    $("stationName").textContent =
+      data.station || data.records[0].station || "Siliguri station";
+
+    $("sourceLine").textContent =
+      data.source || "OpenAQ · Siliguri";
+
+    const reportIso =
+      data.updatedAtIso || data.sourceReportedAtIso ||
+      parseStationTime(data.updatedAt || data.records[0].updatedAt);
+
+    $("updatedAt").textContent =
+      reportIso ? formatTime(reportIso) : (data.updatedAt || "Time unavailable");
+
+    $("savedAt").textContent = formatTime(data.savedAt);
+
+    const cards = data.records.map((record) => {
+      const card = document.createElement("article");
+      card.className = "card";
+
+      card.append(
+        makeElement("h3", record.pollutant || "Pollutant"),
+        makeElement(
+          "p",
+          record.average == null ? "—" : String(record.average),
+          "average"
+        ),
+        makeElement(
+          "p",
+          `Reported average · ${record.unit || "unit unavailable"}`,
+          "caption"
+        )
+      );
+
+      return card;
+    });
+
+    $("readings").replaceChildren(...cards);
+    $("status").textContent = "Latest saved station report loaded.";
+
+  } catch (error) {
+    $("status").textContent =
+      `Could not load the latest reading (${error.message}).`;
+  } finally {
+    $("refresh").disabled = false;
+  }
 }
 
+function useMyLocation() {
+  if (!navigator.geolocation) {
+    $("locationStatus").textContent =
+      "Location is unavailable in this browser.";
+    return;
+  }
+
+  $("locate").disabled = true;
+  $("locationStatus").textContent = "Requesting location permission…";
+
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      captainLocation = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude
+      };
+
+      $("locationStatus").textContent =
+        "Grounds sorted by straight-line distance from your location.";
+
+      $("groundsNote").textContent =
+        "Distances are measured from your location and the monitoring station.";
+
+      renderGrounds();
+      $("locate").disabled = false;
+    },
+    () => {
+      $("locationStatus").textContent =
+        "Location unavailable. Check browser permission and try again.";
+      $("locate").disabled = false;
+    },
+    {
+      timeout: 15000,
+      maximumAge: 60000
+    }
+  );
+}
+
+$("practiceTime").addEventListener("change", updatePracticeTime);
+$("locate").addEventListener("click", useMyLocation);
+
+$("refresh").addEventListener("click", () => {
+  loadReadings();
+  loadHistory();
+});
+
 renderGrounds();
-
-$("locate")?.addEventListener("click", useMyLocation);
-$("refresh")?.addEventListener("click", loadReadings);
-practiceTime?.addEventListener("change", updatePracticeTime);
-historyTimeSelect?.addEventListener("change", loadHistory);
-
 updatePracticeTime();
 loadReadings();
 loadHistory();
-setInterval(renderFreshness, 60000);

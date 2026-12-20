@@ -3,141 +3,151 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Clear Air Window | Siliguri air readings</title>
-  <link rel="stylesheet" href="styles.css?v=openaq-history-1">
+  <title>Clear Air Window | Siliguri Cricket</title>
+  <link rel="stylesheet" href="styles.css?v=practice-5">
 </head>
 <body>
-  <a class="skip" href="#readings">Skip to readings</a>
-
   <header class="top">
     <div class="brand">
       CLEAR AIR WINDOW
-      <span class="live-mark"><i></i> LIVE STATION FEED</span>
+      <span class="live-mark"><i></i> STATION FEED</span>
     </div>
-    <h1>Siliguri air readings</h1>
+    <h1>Cricket practice planner</h1>
     <p class="intro">
-      Latest available PM2.5 reading from the Ward-32 Bapupara monitoring station.
+      Compare historical air readings and cricket ground coverage in Siliguri.
     </p>
   </header>
 
   <main>
-    <section class="notice" aria-label="Data coverage note">
-      <strong>Station coverage:</strong>
-      This monitor is about 10 km from Siliguri Institute of Technology. Its
-      readings are a city-area reference, not measurements taken on campus or
-      at each practice ground.
-    </section>
-
-    <section class="station" aria-live="polite">
+    <section class="station">
       <div>
-        <div class="eyebrow">MONITORING STATION</div>
-        <h2 id="stationName">Connecting to Siliguri station…</h2>
-        <p id="sourceLine">OpenAQ · CPCB/WBPCB station · Siliguri, West Bengal</p>
+        <p class="eyebrow">MONITORING STATION</p>
+        <h2 id="stationName">Connecting…</h2>
+        <p id="sourceLine">OpenAQ · Siliguri</p>
       </div>
-
-      <dl class="station-times" aria-label="Reading timestamps">
+      <dl class="station-times">
         <div class="time-entry">
           <dt class="eyebrow">STATION REPORT TIME</dt>
           <dd id="updatedAt">Loading…</dd>
         </div>
         <div class="time-entry">
-          <dt class="eyebrow">LAST CHECKED BY APP</dt>
+          <dt class="eyebrow">LAST SAVED BY AWS</dt>
           <dd id="savedAt">Loading…</dd>
         </div>
       </dl>
     </section>
 
-    <section class="practice-planner" aria-labelledby="practiceTimeTitle">
-      <label id="practiceTimeTitle" for="practiceTime">Planned practice time</label>
-      <select id="practiceTime">
-        <option value="Morning (6–9 am)">Morning (6–9 am)</option>
-        <option value="Afternoon (3–5 pm)">Afternoon (3–5 pm)</option>
-        <option value="Evening (6–8 pm)">Evening (6–8 pm)</option>
-      </select>
-      <p id="practiceTimeNote" class="status" role="status">
-        Choose a time. The station reading is the latest report, not a forecast.
-      </p>
+    <section class="notice">
+      <strong>Station coverage:</strong>
+      All grounds currently share the Ward-32 Bapupara station data.
+      These readings describe conditions at the station, and local conditions
+      at each ground may differ.
     </section>
 
-    <section class="history" aria-labelledby="historyTitle">
-      <h2 id="historyTitle">Recent readings by practice time</h2>
+    <section class="practice-planner">
+      <p class="eyebrow">CAPTAIN'S PLANNER</p>
+      <h2>Choose practice time</h2>
+
+      <label for="practiceTime">Practice window</label>
+      <select id="practiceTime">
+        <option value="Morning">Morning (6–9 am)</option>
+        <option value="Afternoon">Afternoon (3–5 pm)</option>
+        <option value="Evening">Evening (6–8 pm)</option>
+      </select>
+
+      <p id="practiceTimeNote" class="status" role="status"></p>
+    </section>
+
+    <section class="method" aria-labelledby="bestTimeTitle">
+      <p class="eyebrow">HISTORICAL COMPARISON</p>
+      <h2 id="bestTimeTitle">Best observed practice time</h2>
+      <div id="bestTimeContent" aria-live="polite">
+        Loading historical readings…
+      </div>
+    </section>
+
+    <section class="grounds">
+      <div class="grounds-heading">
+        <div>
+          <p class="eyebrow">SELECTED WINDOW</p>
+          <h2>Practice recommendation</h2>
+        </div>
+      </div>
+      <div id="recommendationContent" aria-live="polite">
+        Loading recommendation…
+      </div>
+    </section>
+
+    <section>
+      <h2>Recent readings by practice time</h2>
       <p>
-        These are past PM2.5 observations, not a forecast. They come from one
-        city monitoring station and are not separate measurements at each ground.
+        Historical PM2.5 observations from the monitoring station.
+        Times are in IST.
       </p>
-      <p id="historyStatus" class="status" role="status">
-        Loading saved station history…
-      </p>
+      <p id="historyStatus" class="status" role="status"></p>
       <div id="historyResults" class="history-grid"></div>
     </section>
 
-    <section class="recommendation" aria-labelledby="recommendationTitle">
-  <h2 id="recommendationTitle">Best-supported ground for your planned time</h2>
-  <div id="recommendationContent" aria-live="polite">
-    Choose a practice time to see the closest station coverage.
-  </div>
-</section>
-
-    <section class="grounds" aria-labelledby="groundsTitle">
+    <section class="grounds">
       <div class="grounds-heading">
         <div>
           <p class="eyebrow">PRACTICE LOCATIONS</p>
-          <h2 id="groundsTitle">Cricket grounds near Siliguri</h2>
+          <h2>Cricket grounds near Siliguri</h2>
         </div>
         <p class="grounds-note" id="groundsNote">
-            Each card shows its distance from the Ward-32 station and, after location
-            permission, its distance from you. The same station reading is shared across
-            grounds; it is not measured at each ground.
-          </p>
+          Distances are straight-line estimates from the monitoring station.
+        </p>
       </div>
 
-      <button id="locate" type="button">Use my location for distances</button>
+      <button id="locate" type="button">
+        Use my location for distances
+      </button>
       <p id="locationStatus" class="status" role="status">
-        Distances are currently measured from the monitoring station.
+        Location permission is optional.
       </p>
-      <div id="grounds" class="grounds-grid" aria-live="polite"></div>
+      <div id="grounds" class="grounds-grid"></div>
     </section>
 
-    <div class="toolbar">
-      <h2>Latest PM2.5 reading</h2>
-      <button id="refresh" type="button">↻ Refresh reading</button>
-    </div>
-
-    <p id="status" class="status" role="status">
-      Fetching the latest available report…
-    </p>
-    <section id="readings" class="grid" aria-live="polite" aria-label="Latest pollutant readings"></section>
+    <section>
+      <div class="toolbar">
+        <h2>Latest PM2.5 reading</h2>
+        <button id="refresh" type="button">↻ Refresh readings</button>
+      </div>
+      <p id="status" class="status" role="status">Loading…</p>
+      <div id="readings" class="grid"></div>
+    </section>
 
     <section class="method">
-      <h2>How to read this</h2>
+      <h2>How the comparison works</h2>
       <p>
-        PM2.5 values and units are shown as provided by OpenAQ. They are
-        pollutant concentrations in µg/m³, not the overall Indian AQI.
-        Historical averages summarize the station reports available for each
-        time window; they are not forecasts or health advice.
+        Each time window shows the average of distinct station reports
+        available in the saved history. Lower historical PM2.5 indicates
+        lower observed particle concentration during those reports.
+        The best observed window uses the lowest available average.
+      </p>
+      <p>
+        Ground coverage is based on distance to the monitoring station.
+        A nearby station does not establish that a ground has cleaner air.
+        Historical readings cannot predict conditions during future practice.
       </p>
       <p class="source">
         Source:
-        <a
-          href="https://explore.openaq.org/locations/5648"
-          target="_blank"
-          rel="noopener noreferrer"
-        >OpenAQ: Ward-32 Bapupara station</a>.
-        OpenAQ lists CPCB as the data provider. Readings may be delayed;
-        check the station report time.
+        <a href="https://explore.openaq.org/locations/5648"
+           target="_blank" rel="noopener noreferrer">
+          OpenAQ · Ward-32 Bapupara
+        </a>
       </p>
     </section>
 
-    <p class="fallback">
-      Live feed unavailable?
-      <a href="sample.html">Open the sample dashboard</a>.
+    <p>
+      <a href="sample.html">Open sample prototype</a>
     </p>
   </main>
 
   <footer>
-    Clear Air Window · The station is not a campus sensor or health advice.
+    Clear Air Window · Campus cricket planning
   </footer>
 
-  <script src="app.js?v=openaq-history-1"></script>
+  <script src="app.js?v=practice-5"></script>
 </body>
 </html>
