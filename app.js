@@ -185,7 +185,7 @@ function renderRecommendation() {
       el("h3", "Ground coverage unavailable"),
       el(
         "p",
-        "No station currently meets the 5 km distance and 180-minute freshness limits."
+        "No station currently meets the 10 km distance and 180-minute freshness limits."
       ),
       el(
         "p",
