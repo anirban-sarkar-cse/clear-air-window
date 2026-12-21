@@ -532,5 +532,22 @@ updatePracticeTime();
 loadReadings();
 loadHistory();
 loadComparisons();
-setInterval(() => { renderGrounds(); renderRecommendation(); }, 60000);
-setInterval(updateMainFreshness, 60000);
+// Update freshness badges every minute
+setInterval(() => {
+  updateMainFreshness();
+  renderGrounds();
+  renderRecommendation();
+
+  if (comparisonState === "ready") {
+    renderOtherStations(comparisons);
+  }
+}, 60000);
+
+// Fetch updated station readings every 30 minutes
+setInterval(() => {
+  if (comparisonState !== "loading") {
+    loadReadings();
+    loadComparisons();
+    loadHistory();
+  }
+}, 30 * 60 * 1000);
