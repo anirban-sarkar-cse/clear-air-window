@@ -18,6 +18,24 @@ let comparisonState = "loading";
 let grouped = { Morning: [], Afternoon: [], Evening: [] };
 let historyLoaded = false;
 
+
+let mainStationReportedAt = null;
+
+function updateMainFreshness() {
+  const badge = $("mainFreshness");
+  if (!badge) return;
+
+  const age = currentFreshness({
+    reportedAt: mainStationReportedAt
+  });
+
+  badge.className = `reference-badge ${age.label.toLowerCase()}`;
+
+  badge.textContent = age.minutes === null
+    ? "Freshness unknown"
+    : `${age.label} · ${age.minutes} min old`;
+}
+
 function el(tag, text, className = "") {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -299,6 +317,12 @@ async function loadReadings() {
     const response = await fetch(READINGS_URL, { cache: "no-store" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
+    mainStationReportedAt =
+    data.updatedAtIso ||
+    data.sourceReportedAtIso ||
+    parseStationTime(data.updatedAt || data.records?.[0]?.updatedAt);
+
+    updateMainFreshness();
     if (!Array.isArray(data.records) || !data.records.length) throw new Error("No saved readings");
     $("stationName").textContent = data.station || data.records[0].station || "Siliguri station";
     $("sourceLine").textContent = data.source || "OpenAQ · Siliguri";
@@ -399,3 +423,4 @@ loadReadings();
 loadHistory();
 loadComparisons();
 setInterval(() => { renderGrounds(); renderRecommendation(); }, 60000);
+setInterval(updateMainFreshness, 60000);

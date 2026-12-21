@@ -82,7 +82,7 @@ These thresholds are project rules for describing data age.
 
 The current comparison uses two limits.
 
-- Maximum station distance: 5 km
+- Maximum station distance: 10 km
 - Maximum reading age: 180 minutes
 
 Among qualifying stations, the application prefers Fresh readings and then shorter distances.
