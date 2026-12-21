@@ -202,7 +202,7 @@ function renderGrounds() {
       }
     }
 
-    const link = el("a", "➤ Directions", "directions-link");
+    const link = el("a", "Open in Google Maps");
     link.href =
       `https://www.google.com/maps/dir/?api=1&destination=${ground.latitude},${ground.longitude}`;
     link.target = "_blank";
@@ -374,35 +374,67 @@ async function loadHistory() {
   }
 }
 
+function syncPrimaryStation() {
+  const station = comparisons
+    .flatMap(c => c.stationsCompared || [])
+    .find(s => Number(s.stationId) === 5648);
+
+  if (!station?.reportedAt) return;
+
+  mainStationReportedAt = station.reportedAt;
+  $("stationName").textContent = station.stationName;
+  $("updatedAt").textContent = formatTime(station.reportedAt);
+  updateMainFreshness();
+}
+
 async function loadReadings() {
   if (!$("refresh")) return;
+
   $("refresh").disabled = true;
   $("status").textContent = "Loading latest reading…";
+
   try {
     const response = await fetch(READINGS_URL, { cache: "no-store" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
-    mainStationReportedAt =
-    data.updatedAtIso ||
-    data.sourceReportedAtIso ||
-    parseStationTime(data.updatedAt || data.records?.[0]?.updatedAt);
 
-    updateMainFreshness();
-    if (!Array.isArray(data.records) || !data.records.length) throw new Error("No saved readings");
-    $("stationName").textContent = data.station || data.records[0].station || "Siliguri station";
+    const data = await response.json();
+    if (!Array.isArray(data.records) || !data.records.length) {
+      throw new Error("No saved readings");
+    }
+
+    $("stationName").textContent =
+      data.station || data.records[0].station || "Siliguri station";
+
     $("sourceLine").textContent = data.source || "OpenAQ · Siliguri";
-    $("updatedAt").textContent = formatTime(data.updatedAtIso || data.sourceReportedAtIso || parseStationTime(data.updatedAt || data.records[0].updatedAt));
+
+    mainStationReportedAt =
+      data.updatedAtIso ||
+      data.sourceReportedAtIso ||
+      parseStationTime(data.updatedAt || data.records[0].updatedAt);
+
+    $("updatedAt").textContent = formatTime(mainStationReportedAt);
     $("savedAt").textContent = formatTime(data.savedAt);
+
     $("readings").replaceChildren(...data.records.map(record => {
       const card = el("article", "", "card");
-      card.append(el("h3", record.pollutant || "Pollutant"), el("p", record.average == null ? "—" : String(record.average), "average"),
-        el("p", `Reported average · ${record.unit || "unit unavailable"}`, "caption"));
+      card.append(
+        el("h3", record.pollutant || "Pollutant"),
+        el("p", record.average == null ? "—" : String(record.average), "average"),
+        el("p", `Reported average · ${record.unit || "unit unavailable"}`, "caption")
+      );
       return card;
     }));
+
+    // Use the comparison timestamp when available.
+    if (comparisonState === "ready") syncPrimaryStation();
+    else updateMainFreshness();
+
     $("status").textContent = "Latest saved station report loaded.";
   } catch (error) {
     $("status").textContent = `Could not load latest reading (${error.message}).`;
-  } finally { $("refresh").disabled = false; }
+  } finally {
+    $("refresh").disabled = false;
+  }
 }
 
 function renderOtherStations(comparisons) {
@@ -448,20 +480,33 @@ function renderOtherStations(comparisons) {
 
 async function loadComparisons() {
   comparisonState = "loading";
-  renderGrounds(); renderRecommendation();
+  renderGrounds();
+  renderRecommendation();
+
   try {
-    const response = await fetch(`${READINGS_URL}?view=comparison`, { cache: "no-store" });
+    const response = await fetch(`${READINGS_URL}?view=comparison`, {
+      cache: "no-store"
+    });
+
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
     const data = await response.json();
-    if (!Array.isArray(data.comparisons)) throw new Error("Comparison data missing");
+    if (!Array.isArray(data.comparisons)) {
+      throw new Error("Comparison data missing");
+    }
+
     comparisons = data.comparisons;
     comparisonState = "ready";
+
+    syncPrimaryStation();
     renderOtherStations(comparisons);
   } catch (error) {
     comparisons = [];
     comparisonState = "error";
   }
-  renderGrounds(); renderRecommendation();
+
+  renderGrounds();
+  renderRecommendation();
 }
 
 function useMyLocation() {
