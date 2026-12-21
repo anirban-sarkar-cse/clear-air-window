@@ -233,3 +233,18 @@ footer { padding-top: 18px; padding-bottom: 26px; border-top: 1px solid var(--li
   background: #e5e7eb;
   color: #374151;
 }
+.station-placeholder {
+  padding: 24px;
+  border-radius: 18px;
+  background: #163b3b;
+  color: #ffffff;
+}
+
+.station-placeholder strong {
+  font-size: 1.2rem;
+}
+
+.station-placeholder p {
+  margin: 8px 0 0;
+  color: #c5ded7;
+}
