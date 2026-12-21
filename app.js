@@ -78,7 +78,7 @@ function currentFreshness(station) {
 
 function usableStation(station) {
   const age = currentFreshness(station);
-  return Number.isFinite(station.distanceKm) && station.distanceKm <= 5 &&
+  return Number.isFinite(station.distanceKm) && station.distanceKm <= 10 &&
     (age.label === "Fresh" || age.label === "Aging") &&
     Number.isFinite(station.pm25) && station.pm25 >= 0;
 }
