@@ -6,7 +6,7 @@ const SLOTS = ["Morning", "Afternoon", "Evening"];
 const GROUNDS = [
   { name: "Ila Pal Choudhury Playground", latitude: 26.7842775, longitude: 88.3687496, mapUrl: "https://maps.app.goo.gl/rJ5GaW4Yp5j8TKYq6" },
   { name: "Siliguri College Ground", latitude: 26.7111771, longitude: 88.4318242, mapUrl: "https://maps.app.goo.gl/eHDKgGRkKYMir4m47" },
-  { name: "NBU Cricket Ground, managed by C.A.B.", latitude: 26.7126829, longitude: 88.3508099, mapUrl: "https://maps.app.goo.gl/DCm6mXDDykWfpQqt8" },
+  { name: "NBU Cricket Ground", latitude: 26.7126829, longitude: 88.3508099, mapUrl: "https://maps.app.goo.gl/DCm6mXDDykWfpQqt8" },
   { name: "Siliguri Cricket Stadium Ground", latitude: 26.7298469, longitude: 88.4012081, mapUrl: "https://maps.app.goo.gl/MGFdXbgWWF3q1BNh6" },
   { name: "Dagapur Ground", latitude: 26.7416198, longitude: 88.4029682, mapUrl: "https://maps.app.goo.gl/xMwDjo1P7aiCy54WA" },
   { name: "SIT Ground", latitude: 26.7677011, longitude: 88.3766611, mapUrl: "https://maps.app.goo.gl/mdnaajrbxX4rUzzcA" }
@@ -133,26 +133,93 @@ function renderGrounds() {
 function renderRecommendation() {
   const container = $("recommendationContent");
   if (!container) return;
+
   const selected = $("practiceTime")?.value || "Morning";
-  const candidates = comparisons.map(c => ({ ground: c.ground, station: selectStation(c) }))
-    .filter(c => c.station).sort((a, b) => {
-      const priority = s => currentFreshness(s).label === "Fresh" ? 0 : 1;
-      return priority(a.station) - priority(b.station) || a.station.distanceKm - b.station.distanceKm;
-    });
-  if (comparisonState !== "ready" || !candidates.length) {
-    container.textContent = comparisonState === "loading" ? "Loading station references…" :
-      "No ground has a qualifying station reference available.";
+  const average = averageFor(selected);
+
+  const heading = el("h3", `${selected} practice window`);
+
+  const history = el(
+    "p",
+    average === null
+      ? "No historical average available for this time."
+      : `Historical PM2.5 average: ${average.toFixed(1)} µg/m³`
+  );
+
+  if (comparisonState === "loading") {
+    container.replaceChildren(
+      heading,
+      history,
+      el("p", "Loading station comparisons…")
+    );
     return;
   }
+
+  if (comparisonState === "error") {
+    container.replaceChildren(
+      heading,
+      history,
+      el("p", "Station comparison is unavailable. Please refresh.")
+    );
+    return;
+  }
+
+  const candidates = comparisons
+    .map(c => ({
+      ground: c.ground,
+      station: selectStation(c)
+    }))
+    .filter(c => c.station)
+    .sort((a, b) => {
+      const priority = s =>
+        currentFreshness(s).label === "Fresh" ? 0 : 1;
+
+      return priority(a.station) - priority(b.station) ||
+        a.station.distanceKm - b.station.distanceKm;
+    });
+
+  if (!candidates.length) {
+    container.replaceChildren(
+      heading,
+      history,
+      el("h3", "Ground coverage unavailable"),
+      el(
+        "p",
+        "No station currently meets the 5 km distance and 180-minute freshness limits."
+      ),
+      el(
+        "p",
+        "You can still explore historical practice times and view station timestamps in the ground cards below.",
+        "recommendation-note"
+      )
+    );
+    return;
+  }
+
   const best = candidates[0];
-  const avg = averageFor(selected);
+  const age = currentFreshness(best.station);
+
   container.replaceChildren(
-    el("h3", `${best.ground} · best station coverage`),
-    el("p", `${best.station.stationName} · ${best.station.distanceKm.toFixed(1)} km · ${currentFreshness(best.station).label}`),
-    el("p", `Station PM2.5: ${best.station.pm25} ${best.station.unit || ""} · ${formatTime(best.station.reportedAt)}`),
-    el("p", avg === null ? `${selected}: no historical average available.` :
-      `${selected}: historical Ward-32 average ${avg.toFixed(1)} µg/m³ (${grouped[selected].length} reports).`),
-    el("p", "Coverage uses freshness and distance. Ground air quality is unmeasured here. The selected time shows historical Ward-32 data, not a forecast.", "recommendation-note")
+    heading,
+    history,
+    el("h3", best.ground),
+    el(
+      "p",
+      `${best.station.stationName} · ${best.station.distanceKm.toFixed(1)} km`
+    ),
+    el(
+      "p",
+      `PM2.5: ${best.station.pm25} ${best.station.unit} · ${age.label}`
+    ),
+    el(
+      "p",
+      `Reported ${formatTime(best.station.reportedAt)}`
+    ),
+    el(
+      "p",
+      "This ground has the best qualifying station coverage. Historical readings cannot predict future practice conditions.",
+      "recommendation-note"
+    )
   );
 }
 
