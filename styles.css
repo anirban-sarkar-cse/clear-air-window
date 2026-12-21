@@ -97,7 +97,7 @@ footer { padding-top: 18px; padding-bottom: 26px; border-top: 1px solid var(--li
 }
 /* Highlight cricket ground names */
 .ground-card h3 {
-  color: #155b43;
+  color: #286650;
   background: #e5f3e9;
   border-left: 4px solid #237555;
   border-radius: 8px;
@@ -124,4 +124,59 @@ footer { padding-top: 18px; padding-bottom: 26px; border-top: 1px solid var(--li
   color: #34564b;
   font-size: 0.95rem;
   font-weight: 700;
+}
+
+.other-stations {
+  margin: 24px 0;
+}
+
+.station-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 14px;
+}
+
+.reference-card {
+  background: #fff;
+  border: 1px solid #d8e4dc;
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.reference-card h3 {
+  color: #153a3b;
+  margin-bottom: 10px;
+}
+
+.reference-card p {
+  font-size: 0.9rem;
+}
+
+.reference-card .reference-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #207451;
+}
+
+.reference-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-weight: 650;
+}
+
+.reference-badge.fresh {
+  background: #dff3e5;
+  color: #176342;
+}
+
+.reference-badge.aging {
+  background: #fff1cc;
+  color: #795409;
+}
+
+.reference-badge.stale,
+.reference-badge.unknown {
+  background: #fce4e4;
+  color: #922e35;
 }

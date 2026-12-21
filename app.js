@@ -316,6 +316,47 @@ async function loadReadings() {
   } finally { $("refresh").disabled = false; }
 }
 
+function renderOtherStations(comparisons) {
+  const container = $("otherStations");
+  if (!container) return;
+
+  const stations = new Map();
+
+  for (const comparison of comparisons) {
+    for (const station of comparison.stationsCompared || []) {
+      // Ward-32 already appears in the main station card.
+      if (station.stationId !== 5648) {
+        stations.set(station.stationId, station);
+      }
+    }
+  }
+
+  if (!stations.size) {
+    container.textContent = "No additional station readings available.";
+    return;
+  }
+
+  const cards = [...stations.values()].map(station => {
+    const card = el("article", "", "reference-card");
+    const age = currentFreshness(station);
+
+    card.append(
+      el("h3", station.stationName),
+      el("p", `PM2.5: ${station.pm25} ${station.unit || ""}`, "reference-value"),
+      el("p", `Reported ${formatTime(station.reportedAt)}`),
+      el("p", age.minutes === null
+        ? "Report age unknown"
+        : `${age.label} · ${age.minutes} min old`,
+        `reference-badge ${age.label.toLowerCase()}`
+      )
+    );
+
+    return card;
+  });
+
+  container.replaceChildren(...cards);
+}
+
 async function loadComparisons() {
   comparisonState = "loading";
   renderGrounds(); renderRecommendation();
@@ -326,6 +367,7 @@ async function loadComparisons() {
     if (!Array.isArray(data.comparisons)) throw new Error("Comparison data missing");
     comparisons = data.comparisons;
     comparisonState = "ready";
+    renderOtherStations(comparisons);
   } catch (error) {
     comparisons = [];
     comparisonState = "error";
