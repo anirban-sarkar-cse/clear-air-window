@@ -111,38 +111,103 @@ function selectStation(comparison) {
 function renderGrounds() {
   const container = $("grounds");
   if (!container) return;
-  const grounds = [...GROUNDS].sort((a, b) => captainLocation
-    ? distanceKm(captainLocation, a) - distanceKm(captainLocation, b) : 0);
+
+  const grounds = [...GROUNDS].sort((a, b) =>
+    captainLocation
+      ? distanceKm(captainLocation, a) - distanceKm(captainLocation, b)
+      : 0
+  );
+
   container.replaceChildren(...grounds.map(ground => {
     const card = el("article", "", "ground-card");
+
     card.append(el("h3", ground.name));
-    if (captainLocation) card.append(el("p", `${distanceKm(captainLocation, ground).toFixed(1)} km from you`, "ground-distance"));
-    const comparison = comparisons.find(c => c.ground === ground.name ||
-      (ground.name.startsWith("NBU Cricket Ground") && c.ground === "NBU Cricket Ground"));
+
+    if (captainLocation) {
+      card.append(
+        el("p",
+          `${distanceKm(captainLocation, ground).toFixed(1)} km from you`,
+          "ground-distance"
+        )
+      );
+    }
+
+    const comparison = comparisons.find(c =>
+      c.ground === ground.name ||
+      (ground.name.startsWith("NBU Cricket Ground") &&
+        c.ground === "NBU Cricket Ground")
+    );
+
     if (comparisonState !== "ready") {
-      card.append(el("p", comparisonState === "loading" ? "Loading station comparisons…" : "Station comparisons unavailable. Try refreshing.", "ground-coverage"));
+      card.append(
+        el("p",
+          comparisonState === "loading"
+            ? "Loading station comparisons…"
+            : "Station comparisons unavailable. Try refreshing.",
+          "ground-coverage"
+        )
+      );
     } else if (!comparison) {
-      card.append(el("p", "No comparison returned for this ground.", "ground-coverage"));
+      card.append(el("p", "No comparison returned.", "ground-coverage"));
     } else {
       const selected = selectStation(comparison);
-      card.append(el("p", selected ? "Station reference available" : "Insufficient recent nearby data", "ground-distance"));
+
+      card.append(
+        el("p",
+          selected ? "Station reference available" : "Insufficient recent nearby data",
+          "ground-distance"
+        )
+      );
+
       for (const station of comparison.stationsCompared || []) {
         const age = currentFreshness(station);
         const block = el("div", "", "station-comparison");
+
         block.append(el("h4", station.stationName));
-        block.append(el("p", `${station.distanceKm.toFixed(1)} km from ground`));
-        block.append(el("p", `PM2.5: ${station.pm25} ${station.unit || "(unit unavailable)"}`));
-        block.append(el("p", `Reported ${formatTime(station.reportedAt)}`));
-        block.append(el("p", `${age.label}${age.minutes === null ? "" : ` · ${age.minutes} min old`}`, "ground-distance"));
-        block.append(el("p", selected?.stationId === station.stationId ? "Selected reference" :
-          !usableStation(station) ? "Outside distance or freshness limits" : "Alternative reference", "ground-coverage"));
+
+        block.append(
+          el("p", `${station.distanceKm.toFixed(1)} km from ground`)
+        );
+
+        block.append(
+          el("p", `PM2.5: ${station.pm25} ${station.unit || "(unit unavailable)"}`)
+        );
+
+        block.append(
+          el("p", `Reported ${formatTime(station.reportedAt)}`)
+        );
+
+        // Colour depends on freshness status
+        block.append(
+          el("p",
+            age.minutes === null
+              ? "Freshness unknown"
+              : `${age.label} · ${age.minutes} min old`,
+            `freshness-badge ${age.label.toLowerCase()}`
+          )
+        );
+
+        block.append(
+          el("p",
+            selected?.stationId === station.stationId
+              ? "Selected reference"
+              : !usableStation(station)
+                ? "Outside distance or freshness limits"
+                : "Alternative reference",
+            "ground-coverage"
+          )
+        );
+
         card.append(block);
       }
     }
-    const link = el("a", "Open in Google Maps");
-    link.href = ground.mapUrl;
+
+    const link = el("a", "➤ Directions", "directions-link");
+    link.href =
+      `https://www.google.com/maps/dir/?api=1&destination=${ground.latitude},${ground.longitude}`;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
+
     card.append(link);
     return card;
   }));

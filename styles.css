@@ -206,3 +206,30 @@ footer { padding-top: 18px; padding-bottom: 26px; border-top: 1px solid var(--li
   color: #922e35;
 }
 
+.station-comparison .freshness-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-weight: 700;
+  margin: 8px 0;
+}
+
+.station-comparison .freshness-badge.fresh {
+  background: #dff3e5;
+  color: #176342;
+}
+
+.station-comparison .freshness-badge.aging {
+  background: #fff1cc;
+  color: #795409;
+}
+
+.station-comparison .freshness-badge.stale {
+  background: #fce4e4;
+  color: #922e35;
+}
+
+.station-comparison .freshness-badge.unknown {
+  background: #e5e7eb;
+  color: #374151;
+}
