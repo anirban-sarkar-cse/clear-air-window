@@ -233,22 +233,23 @@ footer { padding-top: 18px; padding-bottom: 26px; border-top: 1px solid var(--li
   background: #e5e7eb;
   color: #fefefe;
 }
+
 .station-placeholder {
-  padding: 32px;
-  border-radius: 24px;
-  background: #d7e2df;
-  color: #172b2b;
-  border: none;
+  background: #fff;
+  border: 1px solid #d8e4dc;
+  border-radius: 14px;
+  padding: 18px;
+  color: #153a3b;
 }
 
 .station-placeholder strong {
-  font-size: 1.3rem;
+  display: block;
+  font-size: 1.1rem;
   font-weight: 700;
-  color: #172b2b;
 }
 
 .station-placeholder p {
-  margin: 14px 0 0;
-  font-size: 1.05rem;
-  color: #263b3b;
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+  color: #536d68;
 }
