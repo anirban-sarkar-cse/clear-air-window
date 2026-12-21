@@ -204,7 +204,7 @@ function renderGrounds() {
 
     const link = el("a", "Open in Google Maps");
     link.href =
-      `https://www.google.com/maps/dir/?api=1&destination=${ground.latitude},${ground.longitude}`;
+      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ground.name)}`;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
 
