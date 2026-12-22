@@ -383,6 +383,10 @@ function syncPrimaryStation() {
 
   mainStationReportedAt = station.reportedAt;
   $("stationName").textContent = station.stationName;
+  $("mainPm25").textContent =
+  station.pm25 == null
+    ? "PM2.5: Unavailable"
+    : `PM2.5: ${station.pm25} ${station.unit || "µg/m³"}`;
   $("updatedAt").textContent = formatTime(station.reportedAt);
   updateMainFreshness();
 }

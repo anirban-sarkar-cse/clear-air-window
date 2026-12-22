@@ -253,3 +253,12 @@ footer { padding-top: 18px; padding-bottom: 26px; border-top: 1px solid var(--li
   font-size: 0.9rem;
   color: #536d68;
 }
+
+.main-pm25 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #8ce0b5;
+  margin: 14px 0;
+  letter-spacing: 0.3px;
+  font-family: inherit;
+}
